@@ -1,0 +1,38 @@
+PCB ORDER - Piezo Amplifier v1.2 (SINGLE-SIDED, NO VIAS)
+=======================================================
+
+File to use: gerbers_for_manufacturing/piezo_amp_single_sided_gerbers_v1.2.zip
+
+BOARD SPECIFICATION
+-------------------
+Type ...................... SINGLE-SIDED - copper on the TOP side only
+Vias / plated holes ....... NONE - no via plating needed, every hole is a plain (unplated) hole
+Size ...................... 34.0 x 24.0 mm, rectangle with 1 mm rounded corners
+Material .................. FR-4, 1.6 mm (1.0-1.6 mm is fine)
+Copper .................... 1 oz (35 um), top only
+Solder mask ............... Green, top side only (bottom: no mask, bare board)
+Silkscreen ................ White, top side only
+Finish .................... HASL or any finish you have
+Quantity .................. 5 boards
+
+SMALLEST FEATURES (please confirm before making)
+------------------------------------------------
+Track width ............... 0.25 mm
+Gap between copper ........ 0.20 mm minimum (ground pour gap 0.25 mm)
+Holes (all unplated) ...... 0.8 mm x 14  (wire jumpers, pad 1.6 mm)
+                            1.0 mm x 5   (pin headers)
+                            2.2 mm x 2   (M2 mounting holes, no copper)
+If your smallest drill is bigger than 0.8 mm, tell me the size and I will change it.
+
+FILES IN THE ZIP
+----------------
+piezo_amp-F_Cu.gtl ........ top copper (the only copper layer)
+piezo_amp-F_Mask.gts ...... top solder mask
+piezo_amp-F_Silkscreen.gto  top silkscreen
+piezo_amp-F_Paste.gtp ..... top paste (only for a stencil, optional)
+piezo_amp-Edge_Cuts.gm1 ... board outline
+piezo_amp.drl ............. all holes in one Excellon file (all marked NON-plated)
+There is NO bottom copper file - this is correct.
+
+NOTE: the 14 holes of 0.8 mm are for small bare-wire jumpers that I add by hand on the
+back side (W1..W7 in the assembly picture). They need copper pads on the top, no plating.

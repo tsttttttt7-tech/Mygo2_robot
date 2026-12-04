@@ -1,0 +1,45 @@
+PIEZO AMPLIFIER PCB v1.1 (single-sided) - PARTS LIST (BOM)
+====================================================================================================
+Board: 34 x 24 mm, single-sided (copper on top only, no vias). All parts on the top. Size 0603 = 1.6 x 0.8 mm.
+Every value is in the Ardunic 0603 resistor kit (IQD 4,500) or 0603 capacitor kit (IQD 4,000).
+U1/U2 and D1/D2 are from Al-Hekma (alhekmh.com). Total about IQD 15,500 + pin headers.
+
+#  Qty  Reference(s)        Value     Package     Description                                 Where to buy
+----------------------------------------------------------------------------------------------------------
+1  1    C1                  1uF       0603        Capacitor 1 uF 0603                         Ardunic 0603 capacitor kit
+2  2    C2, C12             100nF     0603        Capacitor 100 nF 0603                       Ardunic 0603 capacitor kit
+3  2    C3, C4              22uF      0603        Capacitor 22 uF 0603                        Ardunic 0603 capacitor kit
+4  3    C6, C8, C11         1nF       0603        Capacitor 1 nF 0603                         Ardunic 0603 capacitor kit
+5  1    C9                  470pF     0603        Capacitor 470 pF 0603                       Ardunic 0603 capacitor kit
+6  1    C10                 10nF      0603        Capacitor 10 nF 0603                        Ardunic 0603 capacitor kit
+7  2    D1, D2              1N4148WS  SOD-323     Diode 1N4148WS SOD-323                      Alhekma: 1N4148WS (T4)
+8  1    J1                  PIEZO     THT 2.54    Pin header 1x2 2.54mm (or wires)            any shop
+9  1    J2                  ESP32     THT 2.54    Pin header 1x3 2.54mm (or wires)            any shop
+10 2    R1, R3              18k       0603        Resistor 18 kOhm 0603                       Ardunic 0603 resistor kit
+11 1    R2                  1M        0603        Resistor 1 MOhm 0603                        Ardunic 0603 resistor kit
+12 1    R4                  1.8k      0603        Resistor 1.8 kOhm 0603                      Ardunic 0603 resistor kit
+13 4    R5, R6, R8, R10     10k       0603        Resistor 10 kOhm 0603                       Ardunic 0603 resistor kit
+14 1    R7                  330       0603        Resistor 330 Ohm 0603                       Ardunic 0603 resistor kit
+15 1    R9                  51k       0603        Resistor 51 kOhm 0603                       Ardunic 0603 resistor kit
+16 1    R11                 3k        0603        Resistor 3 kOhm 0603                        Ardunic 0603 resistor kit
+17 1    R12                 22        0603        Resistor 22 Ohm 0603                        Ardunic 0603 resistor kit
+18 2    U1, U2              MCP6002   SOIC-8      Dual op-amp MCP6002 SOIC-8                  Alhekma: MCP6002I-SN
+----------------------------------------------------------------------------------------------------------
+Total: 28 parts (18 different line items) + 2 mounting holes (M2, no part)
+
+Buy a few spares of the 0603 parts - they are easy to lose.
+
+WIRE JUMPERS (bare wire, e.g. a cut resistor leg) - lay on the BACK side, solder on the front pads:
+  W1:  5.6 mm long, 2 holes, net F1B
+  W2:  3.5 mm long, 2 holes, net +3V3
+  W3:  2.5 mm long, 2 holes, net AMP
+  W4: 10.4 mm long, 3 holes, net AVDD
+  W5:  2.5 mm long, 2 holes, net PIEZO
+  W6:  2.6 mm long, 2 holes, net AVDD
+  W7:  4.3 mm long, 2 holes, net AVDD
+
+Values changed from the perfboard so every part comes from the kits (filters re-calculated,
+same behaviour: gain x11, 4th-order low-pass -3 dB at 9.7 kHz instead of 9.4 kHz):
+  R1 22k->18k, R3 22k->18k, R4 2.2k->1.8k (gain still 11), R2 4.7M->1M,
+  R8/R9 14.7k->10k/51k, C8 1.2nF->1nF, C9 1nF->470pF, R10/R11 6.8k->10k/3k, C10 6.8nF->10nF, C3 47uF->22uF
+Reference numbers kept the same as the perfboard (that is why C5 and C7 do not exist).

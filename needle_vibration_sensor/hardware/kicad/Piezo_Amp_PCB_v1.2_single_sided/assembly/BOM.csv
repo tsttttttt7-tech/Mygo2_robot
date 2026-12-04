@@ -1,0 +1,19 @@
+Designator,Quantity,Value,Package,Description,Where to buy
+C1,1,1uF,0603,Capacitor 1 uF 0603,Ardunic 0603 capacitor kit
+"C2, C12",2,100nF,0603,Capacitor 100 nF 0603,Ardunic 0603 capacitor kit
+"C3, C4",2,22uF,0603,Capacitor 22 uF 0603,Ardunic 0603 capacitor kit
+"C6, C8, C11",3,1nF,0603,Capacitor 1 nF 0603,Ardunic 0603 capacitor kit
+C9,1,470pF,0603,Capacitor 470 pF 0603,Ardunic 0603 capacitor kit
+C10,1,10nF,0603,Capacitor 10 nF 0603,Ardunic 0603 capacitor kit
+"D1, D2",2,1N4148WS,SOD-323,Diode 1N4148WS SOD-323,Alhekma: 1N4148WS (T4)
+J1,1,PIEZO,THT 2.54,Pin header 1x2 2.54mm (or wires),any shop
+J2,1,ESP32,THT 2.54,Pin header 1x3 2.54mm (or wires),any shop
+"R1, R3",2,18k,0603,Resistor 18 kOhm 0603,Ardunic 0603 resistor kit
+R2,1,1M,0603,Resistor 1 MOhm 0603,Ardunic 0603 resistor kit
+R4,1,1.8k,0603,Resistor 1.8 kOhm 0603,Ardunic 0603 resistor kit
+"R5, R6, R8, R10",4,10k,0603,Resistor 10 kOhm 0603,Ardunic 0603 resistor kit
+R7,1,330,0603,Resistor 330 Ohm 0603,Ardunic 0603 resistor kit
+R9,1,51k,0603,Resistor 51 kOhm 0603,Ardunic 0603 resistor kit
+R11,1,3k,0603,Resistor 3 kOhm 0603,Ardunic 0603 resistor kit
+R12,1,22,0603,Resistor 22 Ohm 0603,Ardunic 0603 resistor kit
+"U1, U2",2,MCP6002,SOIC-8,Dual op-amp MCP6002 SOIC-8,Alhekma: MCP6002I-SN
