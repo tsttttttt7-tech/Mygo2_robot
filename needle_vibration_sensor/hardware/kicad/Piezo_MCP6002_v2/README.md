@@ -36,7 +36,7 @@ All three v1 ZIPs have **identical connectivity** (I checked by exporting each s
 2. Compare your actual parts with the footprints, especially C1 (film body size) and C3/C4 (diameter).
 3. E96 values (14.7k, 6.19k) can be hard to find in Baghdad. If you can't get them, tell me: the kit-value filter from Rev D
    (12k/390k/470p/47p, 33k/200k/470p/33p) can be dropped onto this same board.
-4. The housing for this board is in `hardware/stl/v2_56x38/` (body 64 × 46 mm, 13 mm inside height for standing electrolytics).
+4. The housing for this board is in `hardware/stl/v2_56x38/` (body 66 × 48 × 18.5 mm, 13 mm inside height for standing electrolytics).
 
 ## Files
 `Piezo_MCP6002.kicad_pro/.kicad_sch/.kicad_pcb`, `Piezo_THT.pretty`, `Schematic.pdf`, `PCB_top_preview`, `PCB_bottom_preview`,
