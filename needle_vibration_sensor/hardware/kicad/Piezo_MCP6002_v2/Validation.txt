@@ -1,0 +1,8 @@
+KiCad version: 7.0.11.
+PASS: Schematic exported by KiCad (kicad-cli) and netlist parsed.
+PASS: All 69 pad/net assignments match the schematic netlist.
+PASS: All 28 component values and footprint assignments match.
+KiCad DRC: Found 0 DRC violations; Found 0 unconnected pads; Found 0 Footprint errors.
+PASS: GND zones (F.Cu + B.Cu) filled by KiCad.
+Board: 56 x 38 mm, two copper layers; 135 track segments (131 F.Cu, 4 B.Cu); GND pours on both layers; 0.25 mm tracks; 0.6/0.3 mm vias.
+No full schematic ERC (kicad-cli 7 has no ERC), hardware test, or fabricator-specific review performed.

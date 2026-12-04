@@ -1,0 +1,29 @@
+Reference,Value,Footprint,Package
+C1,1uF film 50V,Piezo_THT:Film_P5,"film box 5 mm pitch, body <= 9 x 5 mm"
+C2,100nF,Piezo_THT:C_Disc_P5.08,"ceramic disc / radial MLCC, 5.08 mm pitch"
+C3,47uF electrolytic >=10V,Piezo_THT:CP_Radial_D6.3_P2.50,"radial electrolytic D5-6.3 mm, 2.5 mm pitch, square pad = +"
+C4,22uF electrolytic >=10V,Piezo_THT:CP_Radial_D6.3_P2.50,"radial electrolytic D5-6.3 mm, 2.5 mm pitch, square pad = +"
+C6,1nF C0G,Piezo_THT:C_Disc_P5.08,"ceramic disc / radial MLCC, 5.08 mm pitch"
+C8,1.2nF C0G,Piezo_THT:C_Disc_P5.08,"ceramic disc / radial MLCC, 5.08 mm pitch"
+C9,1nF C0G,Piezo_THT:C_Disc_P5.08,"ceramic disc / radial MLCC, 5.08 mm pitch"
+C10,6.8nF C0G,Piezo_THT:C_Disc_P5.08,"ceramic disc / radial MLCC, 5.08 mm pitch"
+C11,1nF C0G,Piezo_THT:C_Disc_P5.08,"ceramic disc / radial MLCC, 5.08 mm pitch"
+C12,100nF,Piezo_THT:C_Disc_P5.08,"ceramic disc / radial MLCC, 5.08 mm pitch"
+D1,BAV199,Piezo_THT:BAV199_SOT23,SOT-23 soldered directly on the PCB
+J1,PIEZO,Piezo_THT:Header_1x02,2.54 mm 2-pin header or wire
+J2,3.3V IN,Piezo_THT:Header_1x02,2.54 mm 2-pin header or wire
+J3,ADC OUTPUT,Piezo_THT:Header_1x02,2.54 mm 2-pin header or wire
+R1,22k,Piezo_THT:R_Axial_P7.62,"axial 1/4 W metal film, 7.62 mm pitch"
+R2,4.7M,Piezo_THT:R_Axial_P7.62,"axial 1/4 W metal film, 7.62 mm pitch"
+R3,22k,Piezo_THT:R_Axial_P7.62,"axial 1/4 W metal film, 7.62 mm pitch"
+R4,2.2k,Piezo_THT:R_Axial_P7.62,"axial 1/4 W metal film, 7.62 mm pitch"
+R5,10k,Piezo_THT:R_Axial_P7.62,"axial 1/4 W metal film, 7.62 mm pitch"
+R6,10k,Piezo_THT:R_Axial_P7.62,"axial 1/4 W metal film, 7.62 mm pitch"
+R7,330R,Piezo_THT:R_Axial_P7.62,"axial 1/4 W metal film, 7.62 mm pitch"
+R8,14.7k,Piezo_THT:R_Axial_P7.62,"axial 1/4 W metal film, 7.62 mm pitch"
+R9,14.7k,Piezo_THT:R_Axial_P7.62,"axial 1/4 W metal film, 7.62 mm pitch"
+R10,6.19k,Piezo_THT:R_Axial_P7.62,"axial 1/4 W metal film, 7.62 mm pitch"
+R11,6.19k,Piezo_THT:R_Axial_P7.62,"axial 1/4 W metal film, 7.62 mm pitch"
+R12,22R,Piezo_THT:R_Axial_P7.62,"axial 1/4 W metal film, 7.62 mm pitch"
+U1,MCP6002-I/P,Piezo_THT:DIP8,DIP-8 (socket recommended)
+U2,MCP6002-I/P,Piezo_THT:DIP8,DIP-8 (socket recommended)

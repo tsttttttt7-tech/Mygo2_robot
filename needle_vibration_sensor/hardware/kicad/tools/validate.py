@@ -8,10 +8,11 @@ import sys
 import pcbnew
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PRJ = os.path.join(HERE, "..", "Piezo_MCP6002_RevD")
+PRJ = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "Piezo_MCP6002_RevD")
+BASE = sys.argv[2] if len(sys.argv) > 2 else "Piezo_MCP6002_RevD"
 NET = os.path.join(PRJ, "_schematic.net")
 subprocess.run(["kicad-cli", "sch", "export", "netlist", "--format", "kicadsexpr", "-o", NET,
-                os.path.join(PRJ, "Piezo_MCP6002_RevD.kicad_sch")], check=True, capture_output=True)
+                os.path.join(PRJ, BASE + ".kicad_sch")], check=True, capture_output=True)
 txt = open(NET).read()
 os.remove(NET)
 sch = {}
@@ -22,7 +23,7 @@ for m in re.finditer(r'\(net \(code "\d+"\) \(name "([^"]+)"\)(.*?)\)\s*(?=\(net
 sch_fp = dict(re.findall(r'\(comp \(ref "([^"]+)"\).*?\(footprint "([^"]+)"\)', txt, re.S))
 sch_val = dict(re.findall(r'\(comp \(ref "([^"]+)"\)\s*\(value "([^"]+)"\)', txt, re.S))
 
-b = pcbnew.LoadBoard(os.path.join(PRJ, "Piezo_MCP6002_RevD.kicad_pcb"))
+b = pcbnew.LoadBoard(os.path.join(PRJ, BASE + ".kicad_pcb"))
 pcb, errs, nfp = {}, [], 0
 for fp in b.GetFootprints():
     nfp += 1
@@ -38,15 +39,19 @@ for k in sorted(set(sch) | set(pcb)):
         errs.append(f"pad {k[0]}.{k[1]}: sch {sch.get(k)} pcb {pcb.get(k)}")
 drc = open(os.path.join(PRJ, "DRC.txt")).read()
 summary = [l for l in drc.splitlines() if l.startswith("** Found")]
-nseg = len(re.findall(r"\(segment ", open(os.path.join(PRJ, "Piezo_MCP6002_RevD.kicad_pcb")).read()))
+pcbtxt = open(os.path.join(PRJ, BASE + ".kicad_pcb")).read()
+segs = re.findall(r'\(segment .*?\(layer "([FB])\.Cu"\)', pcbtxt)
+nseg, nbot = len(segs), segs.count("B")
+eb = b.GetBoardEdgesBoundingBox()
+bw, bh = pcbnew.ToMM(eb.GetWidth()), pcbnew.ToMM(eb.GetHeight())
 lines = [f"KiCad version: {pcbnew.Version()}.",
          "PASS: Schematic exported by KiCad (kicad-cli) and netlist parsed.",
          f"{'PASS' if not errs else 'FAIL'}: All {len(pcb)} pad/net assignments match the schematic netlist.",
          f"{'PASS' if not errs else 'FAIL'}: All {nfp} component values and footprint assignments match.",
          "KiCad DRC: " + "; ".join(s.strip('* ') for s in summary) + ".",
          "PASS: GND zones (F.Cu + B.Cu) filled by KiCad.",
-         f"Board: 48 x 32 mm, two copper layers; {nseg} track segments (all on F.Cu, B.Cu = unbroken GND plane); "
-         "0.25 mm tracks; 0.6/0.3 mm vias.",
+         f"Board: {bw:.0f} x {bh:.0f} mm, two copper layers; {nseg} track segments ({nseg - nbot} F.Cu, {nbot} B.Cu); "
+         "GND pours on both layers; 0.25 mm tracks; 0.6/0.3 mm vias.",
          "No full schematic ERC (kicad-cli 7 has no ERC), hardware test, or fabricator-specific review performed."]
 lines += errs
 open(os.path.join(PRJ, "Validation.txt"), "w").write("\n".join(lines) + "\n")

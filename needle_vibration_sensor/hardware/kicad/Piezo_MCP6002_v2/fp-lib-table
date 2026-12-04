@@ -1,0 +1,1 @@
+(fp_lib_table (lib (name "Piezo_THT") (type "KiCad") (uri "${KIPRJMOD}/Piezo_THT.pretty") (options "") (descr "v2 through-hole footprints")))

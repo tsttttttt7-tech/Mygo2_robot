@@ -1,0 +1,10 @@
+** Drc report for /home/user/Mygo2_robot/needle_vibration_sensor/hardware/kicad/tools_v2/../Piezo_MCP6002_v2/Piezo_MCP6002.kicad_pcb **
+** Created on 2026-12-04 18:42:41 **
+
+** Found 0 DRC violations **
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **
