@@ -21,7 +21,7 @@ import numpy as np
 from scipy import signal
 
 import analyze
-from receiver import HDR, decode
+from receiver import HDR, DualRange, decode
 
 
 class Live:
@@ -114,7 +114,7 @@ def main():
             stop.wait(1.0)
     threading.Thread(target=hello, daemon=True).start()
 
-    live, last_seq, lost, got, saved = None, None, 0, 0, []
+    live, last_seq, lost, got, saved, merger = None, None, 0, 0, [], None
     t0 = time.time()
     t_stat = t0
     print("waiting for NEEDLE-SENSOR ...")
@@ -127,7 +127,13 @@ def main():
             magic, seq, fs, fmt, nch, trig, _ = HDR.unpack_from(data)
             if magic != b"NDL1":
                 continue
-            x = decode(data[HDR.size:], fmt, nch)[:, 0]
+            x = decode(data[HDR.size:], fmt, nch)
+            if fmt == 1 and nch == 2:                       # dual-range ESP32 ADC: merge the two pins
+                if merger is None:
+                    merger = DualRange()
+                x = merger.merge(x[:, 0], x[:, 1])
+            else:
+                x = x[:, 0]
             if live is None:
                 live = Live(fs, a.k, model=model)
                 print(f"streaming at {fs} Hz")

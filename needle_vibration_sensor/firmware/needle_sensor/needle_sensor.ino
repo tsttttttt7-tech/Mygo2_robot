@@ -1,14 +1,19 @@
 /*
  * Wireless piezo needle sensor - LIVE streaming firmware (Arduino-ESP32 core 3.x, ESP-IDF 5.x drivers)
  *
- * Board is detected automatically:
- *   classic ESP32 (DevKit, WROOM-32) : signal on GPIO34 (ADC1_CH6)   <- recommended for live use (dual core)
- *   ESP32-S3                         : signal on GPIO1  (ADC1_CH0)
- *   ESP32-C3 (SuperMini)             : signal on GPIO2  (ADC1_CH2)   (single core: works, less headroom)
+ * DUAL-RANGE input (no resolution lost, no clipping): the amplifier output is read on TWO ADC pins at once
+ *   A = direct (full resolution)      B = through a 4.7k/10k divider (x0.68, never clips)
+ * The laptop (receiver.py / live.py) merges them: A where it is in range, scaled B where A would clip.
  *
- * ADC_MODE 0 : internal 12-bit ADC, 48 kSPS, DMA        ADC_MODE 1 : PCM1808 24-bit over I2S (ESP32 / ESP32-S3 only)
+ * Board is detected automatically:              A (direct)        B (divider)       robot trigger
+ *   ESP32-C3 SuperMini                          GPIO3 (ADC1_CH3)  GPIO4 (ADC1_CH4)  GPIO10
+ *   classic ESP32 (DevKit, WROOM-32)            GPIO34 (ADC1_CH6) GPIO35 (ADC1_CH7) GPIO27
+ *   ESP32-S3                                    GPIO1 (ADC1_CH0)  GPIO2 (ADC1_CH1)  GPIO42
+ *   (ESP32-C3: do NOT use GPIO2/8/9 for the signal - they are boot strapping pins)
  *
- * Low latency: 5 ms packets (240 samples), acquisition task pinned to its own core on dual-core chips,
+ * ADC_MODE 0 : internal 12-bit ADC, 2 x 40 kSPS, DMA    ADC_MODE 1 : PCM1808 24-bit over I2S (ESP32 / ESP32-S3 only)
+ *
+ * Low latency: 5 ms packets, acquisition task pinned to its own core on dual-core chips,
  * Wi-Fi power-save off, SoftAP (no router in the path). Typical sensor-to-laptop delay: ~10-20 ms.
  *
  * The ESP32 creates the Wi-Fi network "NEEDLE-SENSOR" (password needle1234). Connect the laptop and run
@@ -21,11 +26,11 @@
 #include <WiFiUdp.h>
 
 #define ADC_MODE 0            // 0 = internal ADC, 1 = PCM1808
-#define ESP32_SWAP_PAIRS 0    // classic ESP32 only: set to 1 if a test sine looks jagged (DMA can return sample pairs swapped)
 
 // ---------------- pins per chip ----------------
 #if CONFIG_IDF_TARGET_ESP32
-  #define ADC_CH      ADC_CHANNEL_6   // GPIO34
+  #define ADC_CH_A    ADC_CHANNEL_6   // GPIO34 direct
+  #define ADC_CH_B    ADC_CHANNEL_7   // GPIO35 via divider
   #define PIN_TRIG    27              // optional sync input from the robot (3.3 V, HIGH = inserting)
   #define PIN_MCLK    0               // PCM1808 SCK: classic ESP32 can output MCLK only on GPIO0/1/3
   #define PIN_BCK     26
@@ -33,7 +38,8 @@
   #define PIN_DIN     33
   #define ACQ_CORE    1
 #elif CONFIG_IDF_TARGET_ESP32S3
-  #define ADC_CH      ADC_CHANNEL_0   // GPIO1
+  #define ADC_CH_A    ADC_CHANNEL_0   // GPIO1 direct
+  #define ADC_CH_B    ADC_CHANNEL_1   // GPIO2 via divider
   #define PIN_TRIG    42
   #define PIN_MCLK    38
   #define PIN_BCK     39
@@ -41,8 +47,9 @@
   #define PIN_DIN     41
   #define ACQ_CORE    1
 #elif CONFIG_IDF_TARGET_ESP32C3
-  #define ADC_CH      ADC_CHANNEL_2   // GPIO2
-  #define PIN_TRIG    3
+  #define ADC_CH_A    ADC_CHANNEL_3   // GPIO3 direct
+  #define ADC_CH_B    ADC_CHANNEL_4   // GPIO4 via divider
+  #define PIN_TRIG    10
   #define ACQ_CORE    0               // single core
   #if ADC_MODE == 1
     #error "PCM1808 mode is not set up for the ESP32-C3 (use ADC_MODE 0)"
@@ -86,12 +93,14 @@ static void sendPacket(size_t len) {
 }
 
 #if ADC_MODE == 0
-// ======================================================================== internal ADC (DMA)
+// ======================================================================== internal ADC, 2 channels (DMA)
 #include "esp_adc/adc_continuous.h"
-static const uint32_t FS = 48000;
-static const int SAMPLES_PER_PKT = 240;          // 5 ms -> 480 bytes payload
+static const uint32_t FS = 40000;                // per channel (2 x 40k = 80k conversions/s; C3 max is 83.3k)
+static const int PAIRS_PER_PKT = 200;            // 5 ms -> 200 x (A,B) x 2 bytes = 800 bytes payload
 adc_continuous_handle_t adc;
-uint8_t raw[SAMPLES_PER_PKT * SOC_ADC_DIGI_RESULT_BYTES];
+uint8_t raw[2 * PAIRS_PER_PKT * SOC_ADC_DIGI_RESULT_BYTES];
+uint16_t bufA[2 * PAIRS_PER_PKT], bufB[2 * PAIRS_PER_PKT];
+int nA = 0, nB = 0;                              // samples waiting (carried over between DMA frames)
 
 void setupAcq() {
   adc_continuous_handle_cfg_t hc = {};
@@ -99,16 +108,18 @@ void setupAcq() {
   hc.conv_frame_size = sizeof(raw);
   ESP_ERROR_CHECK(adc_continuous_new_handle(&hc, &adc));
 
-  adc_digi_pattern_config_t pat = {};
-  pat.atten = ADC_ATTEN_DB_12;                   // widest range; keep the signal within ~0.15-2.45 V for best linearity
-  pat.channel = ADC_CH;
-  pat.unit = ADC_UNIT_1;
-  pat.bit_width = SOC_ADC_DIGI_MAX_BITWIDTH;
-
+  adc_digi_pattern_config_t pat[2] = {};
+  const adc_channel_t ch[2] = {ADC_CH_A, ADC_CH_B};
+  for (int i = 0; i < 2; i++) {
+    pat[i].atten = ADC_ATTEN_DB_12;
+    pat[i].channel = ch[i];
+    pat[i].unit = ADC_UNIT_1;
+    pat[i].bit_width = SOC_ADC_DIGI_MAX_BITWIDTH;
+  }
   adc_continuous_config_t cfg = {};
-  cfg.pattern_num = 1;
-  cfg.adc_pattern = &pat;
-  cfg.sample_freq_hz = FS;
+  cfg.pattern_num = 2;
+  cfg.adc_pattern = pat;
+  cfg.sample_freq_hz = 2 * FS;                   // total conversions per second, alternating A, B
   cfg.conv_mode = ADC_CONV_SINGLE_UNIT_1;
 #if CONFIG_IDF_TARGET_ESP32
   cfg.format = ADC_DIGI_OUTPUT_FORMAT_TYPE1;
@@ -122,21 +133,24 @@ void setupAcq() {
 void acquireAndSend() {
   uint32_t got = 0;
   if (adc_continuous_read(adc, raw, sizeof(raw), &got, 50) != ESP_OK) return;
-  putHeader(FS, 1, 1);
-  uint16_t *out = (uint16_t *)(pkt + 16);
-  int n = 0;
-  for (uint32_t i = 0; i + SOC_ADC_DIGI_RESULT_BYTES <= got && n < SAMPLES_PER_PKT; i += SOC_ADC_DIGI_RESULT_BYTES) {
+  for (uint32_t i = 0; i + SOC_ADC_DIGI_RESULT_BYTES <= got; i += SOC_ADC_DIGI_RESULT_BYTES) {
     adc_digi_output_data_t *d = (adc_digi_output_data_t *)&raw[i];
 #if CONFIG_IDF_TARGET_ESP32
-    out[n++] = d->type1.data;
+    uint32_t chn = d->type1.channel, val = d->type1.data;
 #else
-    out[n++] = d->type2.data;
+    uint32_t chn = d->type2.channel, val = d->type2.data;
 #endif
+    if (chn == ADC_CH_A && nA < 2 * PAIRS_PER_PKT) bufA[nA++] = val;      // sorted by channel id, so a
+    else if (chn == ADC_CH_B && nB < 2 * PAIRS_PER_PKT) bufB[nB++] = val; // frame starting mid-pair is fine
   }
-#if CONFIG_IDF_TARGET_ESP32 && ESP32_SWAP_PAIRS
-  for (int i = 0; i + 1 < n; i += 2) { uint16_t t = out[i]; out[i] = out[i + 1]; out[i + 1] = t; }
-#endif
-  sendPacket(16 + 2 * n);
+  while (nA >= PAIRS_PER_PKT && nB >= PAIRS_PER_PKT) {
+    putHeader(FS, 1, 2);
+    uint16_t *out = (uint16_t *)(pkt + 16);
+    for (int k = 0; k < PAIRS_PER_PKT; k++) { out[2 * k] = bufA[k]; out[2 * k + 1] = bufB[k]; }
+    sendPacket(16 + 4 * PAIRS_PER_PKT);
+    memmove(bufA, bufA + PAIRS_PER_PKT, (nA - PAIRS_PER_PKT) * 2); nA -= PAIRS_PER_PKT;
+    memmove(bufB, bufB + PAIRS_PER_PKT, (nB - PAIRS_PER_PKT) * 2); nB -= PAIRS_PER_PKT;
+  }
 }
 
 #else
