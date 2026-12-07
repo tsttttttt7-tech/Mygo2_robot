@@ -9,6 +9,7 @@
  *   ESP32-C3 SuperMini                          GPIO3 (ADC1_CH3)  GPIO4 (ADC1_CH4)  GPIO10
  *   classic ESP32 (DevKit, WROOM-32)            GPIO34 (ADC1_CH6) GPIO35 (ADC1_CH7) GPIO27
  *   ESP32-S3                                    GPIO1 (ADC1_CH0)  GPIO2 (ADC1_CH1)  GPIO42
+ *     (S3 CAM boards: if your board has an LED on GPIO2, set S3_DIV_GPIO to 3 and wire the divider to GPIO3)
  *   (ESP32-C3: do NOT use GPIO2/8/9 for the signal - they are boot strapping pins)
  *
  * ADC_MODE 0 : internal 12-bit ADC, 2 x 40 kSPS, DMA    ADC_MODE 1 : PCM1808 24-bit over I2S (ESP32 / ESP32-S3 only)
@@ -39,7 +40,14 @@
   #define ACQ_CORE    1
 #elif CONFIG_IDF_TARGET_ESP32S3
   #define ADC_CH_A    ADC_CHANNEL_0   // GPIO1 direct
-  #define ADC_CH_B    ADC_CHANNEL_1   // GPIO2 via divider
+  #ifndef S3_DIV_GPIO
+    #define S3_DIV_GPIO 2             // 2 (default) or 3 if GPIO2 drives an on-board LED
+  #endif
+  #if S3_DIV_GPIO == 3
+    #define ADC_CH_B  ADC_CHANNEL_2   // GPIO3 via divider
+  #else
+    #define ADC_CH_B  ADC_CHANNEL_1   // GPIO2 via divider
+  #endif
   #define PIN_TRIG    42
   #define PIN_MCLK    38
   #define PIN_BCK     39
@@ -205,6 +213,7 @@ static void acqTask(void *) {
 void setup() {
   Serial.begin(115200);
   pinMode(PIN_TRIG, INPUT_PULLDOWN);
+  setCpuFrequencyMhz(160);                       // 160 MHz is plenty (ADC/I2S run on DMA): ~20 mA less, longer battery life
   WiFi.mode(WIFI_AP);
   WiFi.softAP(AP_SSID, AP_PASS, 6);              // channel 6; laptop connects directly, no router
   WiFi.setSleep(false);                          // no Wi-Fi power-save = no 100 ms stalls
