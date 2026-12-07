@@ -3,6 +3,8 @@
     python make_wiring_s3.py  -> wiring_S3_pod.png / .pdf
 """
 import os
+import sys
+PUCK = "--puck" in sys.argv   # SURAG-style puck: flat LiPo instead of the 18650
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -45,7 +47,7 @@ def res(x, y, label, vertical=False):
     ax.text(x, y, label, ha="center", va="center", fontsize=9, rotation=90 if vertical else 0, zorder=7)
 
 
-ax.text(0.3, 9.65, "Needle vibration sensor - final wiring (ESP32-S3 compact pod)", fontsize=18, weight="bold")
+ax.text(0.3, 9.65, "Needle vibration sensor - final wiring (ESP32-S3 " + ("SURAG-style puck" if PUCK else "compact pod") + ")", fontsize=18, weight="bold")
 ax.text(0.3, 9.25, "Same signal on two pins: GPIO1 = direct (full resolution), GPIO2 = via 4.7k/10k (never clips). "
         "The laptop merges them.", fontsize=10.5, color="#333")
 
@@ -68,8 +70,8 @@ res(9.6, 4.8, "4.7k")
 res(10.3, 3.9, "10k", vertical=True)
 # power
 ax.add_patch(FancyBboxPatch((0.5, 0.6), 2.3, 1.5, boxstyle="round,pad=0.02,rounding_size=0.4", fc="#f3d1d1", ec="#333", lw=1.6))
-ax.text(1.65, 1.75, "18650 3.7 V", ha="center", fontsize=12, weight="bold")
-ax.text(1.65, 1.35, "2000 mAh (UrukTech)", ha="center", fontsize=9, color="#444")
+ax.text(1.65, 1.75, "LiPo 3.7 V" if PUCK else "18650 3.7 V", ha="center", fontsize=12, weight="bold")
+ax.text(1.65, 1.35, "650 mAh flat (Ardunic)" if PUCK else "2000 mAh (UrukTech)", ha="center", fontsize=9, color="#444")
 pin(2.8, 1.3, "+", "left"); pin(2.8, 0.9, "-", "left")
 box(4.0, 0.4, 2.6, 2.3, "CHARGER 5V", "Type-C 18650 board\nwith protection", "#fbe5c8")
 pin(6.6, 1.3, "OUT+ 5V", "left"); pin(6.6, 0.9, "OUT-", "left")
@@ -109,8 +111,8 @@ wire([(9.4, 2.4), (8.95, 2.4), (8.95, 2.65)], ORG)
 ax.text(8.95, 2.75, "from +3.3 V", fontsize=8, color=ORG, ha="center")
 dot(11.05, 6.4)
 
-notes = ("STEPS\n"
-         "1. 18650 holder + / - -> charger B+ / B-.\n"
+notes = ("STEPS\n" +
+         ("1. LiPo red / black -> charger B+ / B-.\n" if PUCK else "1. 18650 holder + / - -> charger B+ / B-.\n") +
          "2. Charger OUT+ (5 V) -> switch -> S3 5V pin.  OUT- -> S3 GND.\n"
          "3. S3 3V3 / GND -> amplifier J2 (the S3 regulator powers the amp).\n"
          "4. Amplifier OUT -> GPIO1, and OUT -> 4.7k -> GPIO2,\n"
@@ -118,17 +120,17 @@ notes = ("STEPS\n"
          "5. Piezo -> J1 (shielded).  6. Button: 3V3 -> GPIO42 (optional).\n\n"
          "RULES\n"
          "- Switch OFF before plugging the S3 into the laptop USB.\n"
-         "- Charge through the charger USB-C (back of the box).\n"
+         "- Charge through the charger USB-C (in the wall).\n"
          "- Camera NOT connected; signal only on GPIO1/GPIO2.\n"
          "- If GPIO2 has an on-board LED: use GPIO3 and set\n"
-         "  S3_DIV_GPIO 3 in the firmware.\n"
-         "- Run time ~6-7 h streaming (2000 mAh).")
+         "  S3_DIV_GPIO 3 in the firmware.\n" +
+         ("- Run time ~3 h streaming (650 mAh)." if PUCK else "- Run time ~6-7 h streaming (2000 mAh)."))
 ax.text(11.6, 2.6, notes, fontsize=9, va="top", ha="left", bbox=dict(fc="#fffbe6", ec="#c9b458", pad=6))
 for x, c, t in ((0.4, RED, "battery"), (1.9, ORG, "+3.3 V"), (3.25, BLK, "GND"), (4.4, YEL, "piezo"),
                 (5.6, GRN, "signal (direct)"), (7.6, PUR, "signal (divided)"), (9.6, "#17becf", "trigger")):
     ax.plot([x, x + 0.35], [8.75, 8.75], color=c, lw=4)
     ax.text(x + 0.45, 8.75, t, va="center", fontsize=9)
 ax.text(11.0, 8.75, "dot = connection; crossing without a dot = no connection", fontsize=8.5, color="#444", va="center")
-plt.savefig(os.path.join(OUT, "wiring_S3_pod.png"), dpi=160, bbox_inches="tight")
-plt.savefig(os.path.join(OUT, "wiring_S3_pod.pdf"), bbox_inches="tight")
+plt.savefig(os.path.join(OUT, ("wiring_S3_puck.png" if PUCK else "wiring_S3_pod.png")), dpi=160, bbox_inches="tight")
+plt.savefig(os.path.join(OUT, ("wiring_S3_puck.pdf" if PUCK else "wiring_S3_pod.pdf")), bbox_inches="tight")
 print("saved")
