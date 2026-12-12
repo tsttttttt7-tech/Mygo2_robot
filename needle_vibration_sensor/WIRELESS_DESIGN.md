@@ -123,7 +123,7 @@ Keep the ESP32 and its antenna at least 5 cm away, connected by a 3-wire shielde
   The pins used (1, 38–42) are free on both boards.
 * Firmware: `firmware/needle_sensor/needle_sensor.ino` (Arduino IDE, board package **esp32 by Espressif 3.x**, board "ESP32S3 Dev Module").
   Set `ADC_MODE` to 0 (built-in ADC) or 1 (PCM1808).
-* **GPIO42 = sync input** from your robot (HIGH while inserting). It is recorded in every packet, so each recording carries the insertion timing.
+* **GPIO13 = sync input** (ESP32-S3) from your robot (HIGH while inserting). It is recorded in every packet, so each recording carries the insertion timing.
 * **I have not compiled this firmware** (the toolchain download is blocked in my environment). It follows the ESP-IDF 5 `adc_continuous` and
   `i2s_std` APIs. Compile it and fix any small errors when you first build it.
 

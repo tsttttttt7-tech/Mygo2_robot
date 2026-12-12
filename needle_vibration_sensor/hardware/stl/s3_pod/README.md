@@ -11,7 +11,7 @@ Pod layout:
 - **Floor 1:** 18650 in a 1× holder at the front, the ESP32-S3 on rails at the back-left (USB-C through the left wall), and the 5 V charger at the back-right (USB-C through the back wall).
 - **Deck plate:** rests on ledges.
 - **Floor 2:** your 60 × 40 amplifier, the power switch (right wall), and the piezo cable hole (left wall).
-- **Lid:** a 7 mm hole for the optional mark/trigger button (GPIO42), plus 4 × M2 screws into the corner columns.
+- **Lid:** a 7 mm hole for the optional mark/trigger button (GPIO13), plus 4 × M2 screws into the corner columns.
 
 Print in PETG or PLA at 0.2 mm, 3 walls, 20 % infill, without supports. Print the lid and deck flat.
 
