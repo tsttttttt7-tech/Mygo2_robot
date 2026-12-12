@@ -62,7 +62,7 @@ pin(7.2, 7.0, "J2.1 +3.3 V (A1)", "left"); pin(7.2, 6.4, "J2.2 GND (B1)", "left"
 pin(7.2, 5.4, "J3.1 OUT (N19)", "left"); pin(7.2, 4.8, "J3.2 GND (N20)", "left")
 # ESP32-C3
 box(11.3, 3.0, 3.0, 5.2, "ESP32-S3", "N16R8 (PCB antenna, no camera)", "#dbe9f6")
-for y, t in ((7.0, "3V3"), (6.4, "GND"), (5.4, "GPIO1  direct"), (4.8, "GPIO2  divider"), (4.2, "5V  (from charger OUT)"), (3.6, "GPIO42 trigger")):
+for y, t in ((7.0, "3V3"), (6.4, "GND"), (5.4, "GPIO1  direct"), (4.8, "GPIO2  divider"), (4.2, "5V  (from charger OUT)"), (3.6, "GPIO13 trigger")):
     pin(11.3, y, t)
 ax.text(12.8, 3.15, "USB-C: programming only", ha="center", fontsize=8.5, color="#444")
 # divider
@@ -102,7 +102,7 @@ wire([(2.8, 0.9), (4.0, 0.9)], BLK)
 wire([(6.6, 1.3), (7.6, 1.3)], RED)
 wire([(8.4, 1.3), (10.9, 1.3), (10.9, 4.2), (11.3, 4.2)], RED, label="5 V", lpos=(9.65, 1.32))
 wire([(6.6, 0.9), (6.9, 0.9), (6.9, 0.2), (11.05, 0.2), (11.05, 6.4)], BLK, lw=2.4, label="GND", lpos=(8.6, 0.22))
-# trigger button 3V3 -> GPIO42 (firmware: INPUT_PULLDOWN, HIGH = inserting / mark)
+# trigger button 3V3 -> GPIO13 (firmware: INPUT_PULLDOWN, HIGH = inserting / mark)
 ax.add_patch(FancyBboxPatch((9.4, 2.15), 0.8, 0.5, boxstyle="round,pad=0.02", fc="white", ec="#333", lw=1.4))
 ax.text(9.8, 2.4, "BTN", ha="center", va="center", fontsize=9, weight="bold")
 ax.text(9.8, 1.85, "mark / trigger (optional)", ha="center", fontsize=8, color="#444")
@@ -117,7 +117,7 @@ notes = ("STEPS\n" +
          "3. S3 3V3 / GND -> amplifier J2 (the S3 regulator powers the amp).\n"
          "4. Amplifier OUT -> GPIO1, and OUT -> 4.7k -> GPIO2,\n"
          "   GPIO2 -> 10k -> GND.\n"
-         "5. Piezo -> J1 (shielded).  6. Button: 3V3 -> GPIO42 (optional).\n\n"
+         "5. Piezo -> J1 (shielded).  6. Button: 3V3 -> GPIO13 (optional).\n\n"
          "RULES\n"
          "- Switch OFF before plugging the S3 into the laptop USB.\n"
          "- Charge through the charger USB-C (in the wall).\n"

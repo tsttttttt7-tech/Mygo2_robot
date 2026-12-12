@@ -8,7 +8,7 @@
  * Board is detected automatically:              A (direct)        B (divider)       robot trigger
  *   ESP32-C3 SuperMini                          GPIO3 (ADC1_CH3)  GPIO4 (ADC1_CH4)  GPIO10
  *   classic ESP32 (DevKit, WROOM-32)            GPIO34 (ADC1_CH6) GPIO35 (ADC1_CH7) GPIO27
- *   ESP32-S3                                    GPIO1 (ADC1_CH0)  GPIO2 (ADC1_CH1)  GPIO42
+ *   ESP32-S3 (DevKit, CAM, SuperMini)           GPIO1 (ADC1_CH0)  GPIO2 (ADC1_CH1)  GPIO13
  *     (S3 CAM boards: if your board has an LED on GPIO2, set S3_DIV_GPIO to 3 and wire the divider to GPIO3)
  *   (ESP32-C3: do NOT use GPIO2/8/9 for the signal - they are boot strapping pins)
  *
@@ -48,7 +48,7 @@
   #else
     #define ADC_CH_B  ADC_CHANNEL_1   // GPIO2 via divider
   #endif
-  #define PIN_TRIG    42
+  #define PIN_TRIG    13              // GPIO13 exists on every S3 board incl. the SuperMini (no GPIO42 there)
   #define PIN_MCLK    38
   #define PIN_BCK     39
   #define PIN_LRCK    40
