@@ -4,7 +4,8 @@
 """
 import os
 import sys
-PUCK = "--puck" in sys.argv   # SURAG-style puck: flat LiPo instead of the 18650
+MINI = "--mini" in sys.argv   # SURAG-style puck with the ESP32-S3 SuperMini
+PUCK = "--puck" in sys.argv or MINI   # SURAG-style puck: flat LiPo instead of the 18650
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -47,7 +48,7 @@ def res(x, y, label, vertical=False):
     ax.text(x, y, label, ha="center", va="center", fontsize=9, rotation=90 if vertical else 0, zorder=7)
 
 
-ax.text(0.3, 9.65, "Needle vibration sensor - final wiring (ESP32-S3 " + ("SURAG-style puck" if PUCK else "compact pod") + ")", fontsize=18, weight="bold")
+ax.text(0.3, 9.65, "Needle vibration sensor - final wiring (ESP32-S3 " + ("SuperMini SURAG-style puck" if MINI else "SURAG-style puck" if PUCK else "compact pod") + ")", fontsize=18, weight="bold")
 ax.text(0.3, 9.25, "Same signal on two pins: GPIO1 = direct (full resolution), GPIO2 = via 4.7k/10k (never clips). "
         "The laptop merges them.", fontsize=10.5, color="#333")
 
@@ -61,8 +62,8 @@ pin(3.4, 7.0, "J1.1 PIEZO + (G1)"); pin(3.4, 6.4, "J1.2 PIEZO GND (H1)")
 pin(7.2, 7.0, "J2.1 +3.3 V (A1)", "left"); pin(7.2, 6.4, "J2.2 GND (B1)", "left")
 pin(7.2, 5.4, "J3.1 OUT (N19)", "left"); pin(7.2, 4.8, "J3.2 GND (N20)", "left")
 # ESP32-C3
-box(11.3, 3.0, 3.0, 5.2, "ESP32-S3", "N16R8 (PCB antenna, no camera)", "#dbe9f6")
-for y, t in ((7.0, "3V3"), (6.4, "GND"), (5.4, "GPIO1  direct"), (4.8, "GPIO2  divider"), (4.2, "5V  (from charger OUT)"), (3.6, "GPIO13 trigger")):
+box(11.3, 3.0, 3.0, 5.2, "ESP32-S3", "SuperMini 22 x 18 mm" if MINI else "N16R8 (PCB antenna, no camera)", "#dbe9f6")
+for y, t in ((7.0, "3V3"), (6.4, "GND"), (5.4, "GPIO1  direct"), (4.8, "GPIO2  divider"), (4.2, "5V  (charger OUT+, 3.7-5 V ok)" if MINI else "5V  (from charger OUT)"), (3.6, "GPIO13 trigger")):
     pin(11.3, y, t)
 ax.text(12.8, 3.15, "USB-C: programming only", ha="center", fontsize=8.5, color="#444")
 # divider
@@ -113,17 +114,19 @@ dot(11.05, 6.4)
 
 notes = ("STEPS\n" +
          ("1. LiPo red / black -> charger B+ / B-.\n" if PUCK else "1. 18650 holder + / - -> charger B+ / B-.\n") +
-         "2. Charger OUT+ (5 V) -> switch -> S3 5V pin.  OUT- -> S3 GND.\n"
+         ("2. Charger OUT+ -> switch -> S3 5V pin.  OUT- -> S3 GND.\n" if MINI else "2. Charger OUT+ (5 V) -> switch -> S3 5V pin.  OUT- -> S3 GND.\n") +
+         ""
          "3. S3 3V3 / GND -> amplifier J2 (the S3 regulator powers the amp).\n"
          "4. Amplifier OUT -> GPIO1, and OUT -> 4.7k -> GPIO2,\n"
          "   GPIO2 -> 10k -> GND.\n"
          "5. Piezo -> J1 (shielded).  6. Button: 3V3 -> GPIO13 (optional).\n\n"
          "RULES\n"
          "- Switch OFF before plugging the S3 into the laptop USB.\n"
-         "- Charge through the charger USB-C (in the wall).\n"
-         "- Camera NOT connected; signal only on GPIO1/GPIO2.\n"
-         "- If GPIO2 has an on-board LED: use GPIO3 and set\n"
-         "  S3_DIV_GPIO 3 in the firmware.\n" +
+         "- Charge through the charger USB-C (in the wall).\n" +
+         ("- SuperMini: its regulator accepts the LiPo directly\n  (3.7-4.2 V) or 5 V on the 5V pin.\n- Keep the antenna end away from the LiPo.\n" if MINI else
+          "- Camera NOT connected; signal only on GPIO1/GPIO2.\n"
+          "- If GPIO2 has an on-board LED: use GPIO3 and set\n"
+          "  S3_DIV_GPIO 3 in the firmware.\n") +
          ("- Run time ~3 h streaming (650 mAh)." if PUCK else "- Run time ~6-7 h streaming (2000 mAh)."))
 ax.text(11.6, 2.6, notes, fontsize=9, va="top", ha="left", bbox=dict(fc="#fffbe6", ec="#c9b458", pad=6))
 for x, c, t in ((0.4, RED, "battery"), (1.9, ORG, "+3.3 V"), (3.25, BLK, "GND"), (4.4, YEL, "piezo"),
@@ -131,6 +134,6 @@ for x, c, t in ((0.4, RED, "battery"), (1.9, ORG, "+3.3 V"), (3.25, BLK, "GND"),
     ax.plot([x, x + 0.35], [8.75, 8.75], color=c, lw=4)
     ax.text(x + 0.45, 8.75, t, va="center", fontsize=9)
 ax.text(11.0, 8.75, "dot = connection; crossing without a dot = no connection", fontsize=8.5, color="#444", va="center")
-plt.savefig(os.path.join(OUT, ("wiring_S3_puck.png" if PUCK else "wiring_S3_pod.png")), dpi=160, bbox_inches="tight")
-plt.savefig(os.path.join(OUT, ("wiring_S3_puck.pdf" if PUCK else "wiring_S3_pod.pdf")), bbox_inches="tight")
+plt.savefig(os.path.join(OUT, ("wiring_S3_supermini_puck.png" if MINI else "wiring_S3_puck.png" if PUCK else "wiring_S3_pod.png")), dpi=160, bbox_inches="tight")
+plt.savefig(os.path.join(OUT, ("wiring_S3_supermini_puck.pdf" if MINI else "wiring_S3_puck.pdf" if PUCK else "wiring_S3_pod.pdf")), bbox_inches="tight")
 print("saved")
