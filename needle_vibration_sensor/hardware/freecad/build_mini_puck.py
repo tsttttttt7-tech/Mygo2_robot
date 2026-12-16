@@ -5,8 +5,10 @@
 # Small SURAG-style sensor, ESP32-S3 SuperMini.  Only TWO casing parts:
 #   1. Body = case + male Luer LOCK in one piece (the Luer sits in a socket in the floor, so nothing sticks out
 #      and the whole body prints upright with no supports)
-#   2. Cap  = screws INTO the body (internal thread at the rim) and presses the amplifier down through foam
-# All holders (pegs, guides, corbels) are printed inside the body, so every board is located on all sides.
+#   2. Cap  = screws INTO the body (internal thread at the rim) and clamps the whole stack through foam
+# Stack (bottom -> top): Luer socket + pedestal with the 50 mm piezo glued on it -> amplifier board (parts hang
+# down over the piezo) on 4 corbels -> LiPo / SuperMini / charger lying on the back of the amp board, their outer
+# ends on pegs that stand on the floor outside the piezo -> foam pad -> cap.
 import math
 import os
 
@@ -22,20 +24,24 @@ P = dict(
     RI=37.5,          # bore (amplifier diagonal 72.1 mm must fit)
     RO=40.0,          # outside radius  -> diameter 80
     FLOOR=2.0,
-    BOSS_R=14.5, BOSS_H=9.0,          # piezo pedestal above the Luer socket
-    PIEZO_D=27.0, PIEZO_T=0.55,
-    Z_COMP=11.6,      # LiPo / SuperMini / charger rest on pegs here
+    BOSS_H=9.0,       # piezo pedestal above the Luer socket (radius = piezo radius + lip)
+    PIEZO_D=50.0, PIEZO_T=0.55, PIEZO_CER=0.74,   # 50 mm brass disc, ceramic ~37 mm
     LIPO=(40.0, 30.0, 6.0), S3=(22.5, 18.0, 4.5), CHG=(26.0, 17.0, 5.0), AMP=(60.0, 40.0, 14.0),
-    AMP_Z0=18.2,      # bottom of the parts that hang under the amplifier board
-    FOAM=1.6,         # foam pad between amplifier and cap
+    AMP_GAP=2.0,      # free space between the piezo (+ solder blobs) and the lowest amp part
+    TAPE=1.0,         # foam tape between amp board back and LiPo / SuperMini / charger
+    FOAM=1.6,         # foam pad between the LiPo and the cap
     RC=37.0, RR=38.0, PITCH=2.5, TCLR=0.3, THREAD_H=5.0,  # cap thread (female crest/root in the body)
     CAP_T=3.0,
     LUER_TIP=3.96,
 )
 RI, RO = P["RI"], P["RO"]
-AMP_Z1 = P["AMP_Z0"] + P["AMP"][2]           # top of the amplifier board
+BOSS_R = P["PIEZO_D"] / 2 + 1.0              # pedestal carries the whole disc + a 0.75 mm centring lip
+Z_PIEZO = P["BOSS_H"] + P["PIEZO_T"]
+AMP_Z0 = Z_PIEZO + P["AMP_GAP"]              # bottom of the parts that hang under the amplifier board
+AMP_Z1 = AMP_Z0 + P["AMP"][2]                # top (back) of the amplifier board
 BOARD_Z0 = AMP_Z1 - 1.6
-Z_PRESS = AMP_Z1 + P["FOAM"]                 # cap underside
+Z_DECK = AMP_Z1 + P["TAPE"]                  # LiPo / SuperMini / charger bottom
+Z_PRESS = Z_DECK + max(P["LIPO"][2], P["S3"][2], P["CHG"][2]) + P["FOAM"]   # cap underside
 Z_RIM = Z_PRESS + P["THREAD_H"]              # body rim = cap disc underside
 Z_TOP = Z_RIM + P["CAP_T"]
 
@@ -126,12 +132,12 @@ def local_pts(length, width, ang, r_out, us):
 
 # ---------------------------------------------------------------- build
 def build():
-    zc = P["Z_COMP"]
+    zc = Z_DECK
     LW, LD, LT = P["LIPO"]
     S3L, S3W, S3T = P["S3"]
     CL, CW, CT = P["CHG"]
     AL, AW, AT = P["AMP"]
-    S3_ANG, CHG_ANG, SW_ANG = 58.0, 124.0, 240.0      # clear of the 4 corbels while lowering in
+    S3_ANG, CHG_ANG, SW_ANG = 58.0, 124.0, 270.0      # clear of the 4 corbels while lowering in
     r_usb = RI - 1.7                                   # board corners pass inside the cap-thread crest
 
     comps = {}
@@ -139,7 +145,7 @@ def build():
     comps["SuperMini"] = rbox(S3L, S3W, zc, zc + S3T, S3_ANG, r_usb)
     comps["Charger"] = rbox(CL, CW, zc, zc + CT, CHG_ANG, r_usb)
     comps["AmpBoard"] = box(-AL / 2, -AW / 2, BOARD_Z0, AL / 2, AW / 2, AMP_Z1)
-    parts_env = box(-AL / 2 + 1.5, -AW / 2 + 1.5, P["AMP_Z0"], AL / 2 - 1.5, AW / 2 - 1.5, BOARD_Z0)
+    parts_env = box(-AL / 2 + 1.5, -AW / 2 + 1.5, AMP_Z0, AL / 2 - 1.5, AW / 2 - 1.5, BOARD_Z0)
     for sx in (-1, 1):                                                   # keep 6 x 6 mm corners free (corbels)
         for sy in (-1, 1):
             cx, cy = sx * AL / 2, sy * AW / 2
@@ -147,10 +153,10 @@ def build():
                                           max(cx, cx - sx * 6), max(cy, cy - sy * 6), 60))
     comps["AmpParts"] = parts_env
     comps["PiezoBrass"] = cyl(P["PIEZO_D"] / 2, P["BOSS_H"], P["BOSS_H"] + 0.25)
-    comps["PiezoCeramic"] = cyl(P["PIEZO_D"] / 2 * 0.74, P["BOSS_H"] + 0.25, P["BOSS_H"] + P["PIEZO_T"])
-    sw_z = 22.0
+    comps["PiezoCeramic"] = cyl(P["PIEZO_D"] / 2 * P["PIEZO_CER"], P["BOSS_H"] + 0.25, Z_PIEZO)
+    sw_z = 18.0
     comps["Switch"] = rbox(3.6, 8.6, sw_z - 1.75, sw_z + 1.75, SW_ANG, RI - 0.3)
-    comps["FoamPad"] = box(-AL / 2 + 3, -AW / 2 + 3, AMP_Z1, AL / 2 - 3, AW / 2 - 3, Z_PRESS)
+    comps["FoamPad"] = cyl(RI - 4.0, Z_PRESS - P["FOAM"], Z_PRESS)   # on the LiPo (add thicker foam on the modules)
 
     # ---------------- body ----------------
     body = cyl(RO, 0, Z_RIM)
@@ -170,17 +176,20 @@ def build():
     body = body.cut(cyl(RO + 1, -1, 0.6).cut(cone(RO - 0.6, RO, 0, 0.6)))
     body = body.cut(cyl(RO + 1, Z_RIM - 0.6, Z_RIM + 1).cut(cone(RO, RO - 0.6, Z_RIM - 0.6, Z_RIM)))
     # piezo pedestal + centring lip + Luer socket
-    body = body.fuse(cyl(P["BOSS_R"], 0, P["BOSS_H"]))
-    body = body.fuse(cyl(P["BOSS_R"], P["BOSS_H"] - 0.01, P["BOSS_H"] + 0.5).cut(cyl(P["PIEZO_D"] / 2 + 0.25, 0, 20)))
+    body = body.fuse(cyl(BOSS_R, 0, P["BOSS_H"]))
+    body = body.fuse(cyl(BOSS_R, P["BOSS_H"] - 0.01, P["BOSS_H"] + 0.5).cut(cyl(P["PIEZO_D"] / 2 + 0.25, 0, 20)))
+    # wire notch in the lip for the brass lead
+    body = body.cut(rotz(box(P["PIEZO_D"] / 2 - 1, -2, P["BOSS_H"] - 0.01, BOSS_R + 0.5, 2, P["BOSS_H"] + 1), 0))
     lcut, taper = luer_socket()
     v0 = body.Volume
     body = body.cut(lcut)
     assert v0 - body.Volume > 300, "Luer socket cut failed"
     body = body.fuse(taper)
-    # pegs: LiPo corners, module corners (outer end + clear of the piezo)
-    body = body.fuse(pegs_for(comps["LiPo"], [(x, y) for x in (-LW / 2, LW / 2) for y in (-0.6, -0.6 - LD)], zc))
-    body = body.fuse(pegs_for(comps["SuperMini"], local_pts(S3L, S3W, S3_ANG, r_usb, (1.5, S3L - 1.5)), zc))
-    body = body.fuse(pegs_for(comps["Charger"], local_pts(CL, CW, CHG_ANG, r_usb, (1.5, 17.0)), zc))
+    # pegs only under the board ends that stick out past the amp board (they stand on the floor outside the
+    # piezo); the inner ends lie on the back of the amp board
+    body = body.fuse(pegs_for(comps["LiPo"], [(x, -0.6 - LD) for x in (-LW / 2, LW / 2)], zc))
+    body = body.fuse(pegs_for(comps["SuperMini"], local_pts(S3L, S3W, S3_ANG, r_usb, (1.5,)), zc))
+    body = body.fuse(pegs_for(comps["Charger"], local_pts(CL, CW, CHG_ANG, r_usb, (1.5,)), zc))
     for n in ("LiPo", "SuperMini", "Charger"):                 # guides never reach into another board's space
         body = body.cut(comps[n].fuse(movez(comps[n], 3.0)).fuse(movez(comps[n], 6.0)))
     # corbels (45 deg, no support) under the 4 amplifier corners + corner guides above them
@@ -226,9 +235,9 @@ def main():
             ("Casing parts", "2: Body (case + Luer lock) and screw-in Cap"),
             ("Cap thread", f"inside the rim, M{2 * P['RR']:.0f} x {P['PITCH']}, 45 deg, clearance {P['TCLR']}"),
             ("Luer lock", "ISO 80369-7 male: 6 % taper tip 3.96, double-start lead 5 mm, crest 7.3 / root 8.3"),
-            ("Piezo", f"D{P['PIEZO_D']:.0f} on the pedestal above the Luer (centring lip)"),
-            ("LiPo / SuperMini / charger", "on corner pegs at z = 11.6, foam tape underneath"),
-            ("Amplifier", "60 x 40 x 14, board on top, parts hang down; 4 corbels + guides; cap presses via foam"),
+            ("Piezo", f"D{P['PIEZO_D']:.0f} glued on the D{2 * BOSS_R:.0f} pedestal above the Luer (centring lip)"),
+            ("Amplifier", f"60 x 40 x 14, parts hang down over the piezo, board back at z = {AMP_Z1:.1f}; 4 corbels"),
+            ("LiPo / SuperMini / charger", f"on the amp board back (foam tape), z = {Z_DECK:.1f}; outer ends on pegs"),
             ("Measure", "LiPo 40x30x6, SuperMini 22.5x18x4.5, charger 26x17x5, amp 60x40x14")]
     sheet.set("A1", "Item"); sheet.set("B1", "Value")
     for i, (a, b) in enumerate(rows, start=2):
