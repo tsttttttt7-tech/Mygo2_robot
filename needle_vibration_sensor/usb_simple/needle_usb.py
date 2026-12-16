@@ -3,24 +3,30 @@
 
 Install once:   pip install pyserial numpy scipy matplotlib
 
-Run:
-    python needle_usb.py                         # finds the SuperMini by itself, prints punctures
+Run (it ALWAYS records: every run makes a new file in the "recordings" folder next to this script):
+    python needle_usb.py                         # finds the SuperMini, prints punctures, records
     python needle_usb.py --plot                  # + live waveform window
-    python needle_usb.py --out test.wav          # + save everything to a WAV (press Ctrl+C to stop)
-    python needle_usb.py --seconds 20 --out fat_01.wav
+    python needle_usb.py --name fat              # file name starts with "fat" (e.g. tissue type)
+    python needle_usb.py --seconds 20            # stop after 20 s (otherwise Ctrl+C or the Stop button)
+    python needle_usb.py --out test.wav          # choose the exact file name
+    python needle_usb.py --no-save               # only watch, don't record
     python needle_usb.py --port COM5             # if it can't find the port by itself
     python needle_usb.py --ports                 # list the ports
 
 Close the Arduino Serial Monitor first: only one program can use the port.
-The WAV is 16-bit, lossless (the 12-bit ADC codes x16), at the sensor's 80 000 samples/s.
+Each run saves:
+    recordings/<name>_<date>_<time>.wav          16-bit, lossless (12-bit ADC codes x16), 80 000 samples/s
+    recordings/<name>_<date>_<time>_events.csv   one line per detected puncture (time in s, strength)
+The WAV is kept valid while recording, so stopping with PyCharm's Stop button does not lose it.
 """
 import argparse
+import os
+import signal as os_signal
 import collections
 import struct
 import sys
 import threading
 import time
-import wave
 
 import numpy as np
 from scipy import signal
@@ -139,6 +145,36 @@ class Usb:
         self.ser.close()
 
 
+# ------------------------------------------------------------------ WAV file that is always valid
+class WavWriter:
+    """16-bit mono WAV. The header is rewritten every second, so the file is playable even if the
+    script is killed (PyCharm Stop button, closed terminal, unplugged laptop)."""
+
+    def __init__(self, path, fs):
+        self.f = open(path, "wb")
+        self.fs, self.frames, self.t_patch = fs, 0, time.time()
+        self._header()
+
+    def _header(self):
+        n = 2 * self.frames
+        self.f.seek(0)
+        self.f.write(b"RIFF" + struct.pack("<I", 36 + n) + b"WAVEfmt " +
+                     struct.pack("<IHHIIHH", 16, 1, 1, self.fs, 2 * self.fs, 2, 16) + b"data" + struct.pack("<I", n))
+        self.f.seek(0, 2)
+
+    def writeframes(self, data):
+        self.f.write(data)
+        self.frames += len(data) // 2
+        if time.time() - self.t_patch > 1.0:
+            self._header()
+            self.f.flush()
+            self.t_patch = time.time()
+
+    def close(self):
+        self._header()
+        self.f.close()
+
+
 # ------------------------------------------------------------------ puncture detector
 class Detector:
     """Band-pass 50 Hz - 20 kHz, RMS of each 5 ms block vs. the median of the last ~2 s of quiet blocks."""
@@ -171,7 +207,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", help="e.g. COM5 or /dev/ttyACM0 (default: find the SuperMini)")
     ap.add_argument("--ports", action="store_true", help="list serial ports and exit")
-    ap.add_argument("--out", help="save the stream to this WAV file")
+    ap.add_argument("--out", help="WAV file name (default: recordings/<name>_<date>_<time>.wav)")
+    ap.add_argument("--name", default="needle", help="start of the file name, e.g. fat, muscle, liver")
+    ap.add_argument("--no-save", action="store_true", help="don't record, only watch")
     ap.add_argument("--seconds", type=float, default=0, help="stop after N seconds (0 = until Ctrl+C)")
     ap.add_argument("--plot", action="store_true", help="show a live waveform")
     ap.add_argument("--k", type=float, default=5.0, help="detection threshold = k x background")
@@ -182,11 +220,12 @@ def main():
             print(f"{p.device:20s} {p.description}")
         return
 
+    os_signal.signal(os_signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
     port = a.port or find_port()
     usb = Usb(port)
     print(f"connected to {port}, waiting for data ...")
 
-    wav, det, fs, last_seq = None, None, None, None
+    wav, events, det, fs, last_seq = None, None, None, None, None
     got = lost = 0
     plot_buf = None
     t0 = t_stat = time.time()
@@ -220,9 +259,15 @@ def main():
                 fs = fs_pkt
                 det = Detector(fs, a.k)
                 print(f"streaming {fs} samples/s")
-                if a.out:
-                    wav = wave.open(a.out, "wb")
-                    wav.setnchannels(1); wav.setsampwidth(2); wav.setframerate(fs)
+                if not a.no_save:
+                    if not a.out:
+                        folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "recordings")
+                        os.makedirs(folder, exist_ok=True)
+                        a.out = os.path.join(folder, f"{a.name}_{time.strftime('%Y%m%d_%H%M%S')}.wav")
+                    wav = WavWriter(a.out, fs)
+                    events = open(a.out[:-4] + "_events.csv", "w")
+                    events.write("time_s,strength_x_background\n"); events.flush()
+                    print(f"recording to {a.out}")
                 if a.plot:
                     plot_buf = np.zeros(2 * fs, np.float32)
                     line.set_xdata(np.arange(len(plot_buf)) / fs)
@@ -243,6 +288,8 @@ def main():
             ev = det.push(x)
             if ev:
                 print(f"[{ev[0]:8.3f} s] PUNCTURE  (x{ev[1]:.1f} above background)", flush=True)
+                if events:
+                    events.write(f"{ev[0]:.4f},{ev[1]:.2f}\n"); events.flush()
 
             if a.plot:
                 plot_buf = np.roll(plot_buf, -len(x)); plot_buf[-len(x):] = x
@@ -264,7 +311,9 @@ def main():
         usb.close()
         if wav:
             wav.close()
-            print(f"saved {a.out}")
+            events.close()
+            print(f"saved {a.out}  ({wav.frames / fs:.1f} s)")
+            print(f"saved {a.out[:-4]}_events.csv")
 
 
 if __name__ == "__main__":
