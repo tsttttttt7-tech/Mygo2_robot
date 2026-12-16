@@ -8,12 +8,13 @@ import os, subprocess, numpy as np, trimesh
 
 import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
-DESIGN = sys.argv[1] if len(sys.argv) > 1 else "puck"          # puck | plan_a_v2
-SRC = os.path.join(HERE, "..", {"puck": "surag_puck_screw", "plan_a_v2": "plan_a_v2"}[DESIGN])
+DESIGN = sys.argv[1] if len(sys.argv) > 1 else "puck"          # puck | plan_a_v2 | mini_puck
+SRC = os.path.join(HERE, "..", {"puck": "surag_puck_screw", "plan_a_v2": "plan_a_v2",
+                                "mini_puck": os.path.join("..", "freecad", "stl")}[DESIGN])
 RDY = os.path.join(SRC, "print_ready")
 OUT = HERE if DESIGN == "puck" else os.path.join(HERE, DESIGN)
 INI = os.path.join(HERE, "ender3v3_pla.ini")
-FLIP = {"ps_base", "ps_cap", "ps_tray1", "ps_tray2", "pa_base", "pa_cap"}   # test discs are already stub-up
+FLIP = {"ps_base", "ps_cap", "ps_tray1", "ps_tray2", "pa_base", "pa_cap", "mp_cap"}   # test discs are already stub-up
 
 # plate: (gcode name, [(part, x, y)], layer, infill, pattern)
 PLATES = [
@@ -28,6 +29,14 @@ if DESIGN == "plan_a_v2":
         ("2_base_luer_PLA_0.1mm", [("pa_base", 110, 110)], 0.1, "100%", "rectilinear"),
         ("3_shell_and_cap_PLA_0.15mm", [("pa_shell", 110, 66), ("pa_cap", 110, 152)], 0.15, "30%", "gyroid"),
         ("4_carrier_PLA_0.2mm", [("pa_carrier", 110, 110)], 0.2, "30%", "gyroid"),
+    ]
+
+
+if DESIGN == "mini_puck":     # body prints upright (Luer socket on the bed), cap flipped (disc on the bed)
+    PLATES = [
+        ("1_luer_test_PLA_0.1mm", PLATES[0][1], 0.1, "100%", "rectilinear"),
+        ("2_body_with_luer_PLA_0.12mm", [("mp_body", 110, 110)], 0.12, "35%", "gyroid"),
+        ("3_screw_cap_PLA_0.15mm", [("mp_cap", 110, 110)], 0.15, "30%", "gyroid"),
     ]
 
 
@@ -68,6 +77,8 @@ def main():
                "--fill-density", fill, "--fill-pattern", pat, "--merge", "--dont-arrange", "--export-gcode", "-o", out] + tmp
         if plate.startswith("1_"):
             cmd[1:1] = ["--brim-width", "4"]
+        elif "body" in plate:
+            cmd[1:1] = ["--brim-width", "5"]      # tall 80 mm part: brim keeps the edge down
         res = subprocess.run(cmd, capture_output=True, text=True)
         for p in tmp:
             os.remove(p)
