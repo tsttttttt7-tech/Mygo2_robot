@@ -26,7 +26,7 @@ P = dict(
     FLOOR=2.0,
     BOSS_H=9.0,       # piezo pedestal above the Luer socket (radius = piezo radius + lip)
     PIEZO_D=50.0, PIEZO_T=0.55, PIEZO_CER=0.74,   # 50 mm brass disc, ceramic ~37 mm
-    LIPO=(40.0, 30.0, 6.0), S3=(22.5, 18.0, 4.5), CHG=(26.0, 17.0, 5.0), AMP=(60.0, 40.0, 14.0),
+    LIPO=(40.0, 30.0, 6.0), S3=(25.0, 18.2, 4.1), CHG=(26.0, 17.0, 5.0), AMP=(60.0, 40.0, 14.0),
     AMP_GAP=2.0,      # free space between the piezo (+ solder blobs) and the lowest amp part
     TAPE=1.0,         # foam tape between amp board back and LiPo / SuperMini / charger
     FOAM=1.6,         # foam pad between the LiPo and the cap
@@ -137,13 +137,14 @@ def build():
     S3L, S3W, S3T = P["S3"]
     CL, CW, CT = P["CHG"]
     AL, AW, AT = P["AMP"]
-    S3_ANG, CHG_ANG, SW_ANG = 58.0, 124.0, 270.0      # clear of the 4 corbels while lowering in
-    r_usb = RI - 1.7                                   # board corners pass inside the cap-thread crest
+    SW_ANG = 270.0
 
     comps = {}
     comps["LiPo"] = box(-LW / 2, -0.6 - LD, zc, LW / 2, -0.6, zc + LT)
-    comps["SuperMini"] = rbox(S3L, S3W, zc, zc + S3T, S3_ANG, r_usb)
-    comps["Charger"] = rbox(CL, CW, zc, zc + CT, CHG_ANG, r_usb)
+    # SuperMini and charger lie side by side, both USB-C ports pointing +y out of the wall
+    S3_X, S3_Y1, CHG_X, CHG_Y1 = -12.0, 30.2, 12.0, 30.6     # board centre x, USB end y (corners at r <= 36.9)
+    comps["SuperMini"] = box(S3_X - S3W / 2, S3_Y1 - S3L, zc, S3_X + S3W / 2, S3_Y1, zc + S3T)
+    comps["Charger"] = box(CHG_X - CW / 2, CHG_Y1 - CL, zc, CHG_X + CW / 2, CHG_Y1, zc + CT)
     comps["AmpBoard"] = box(-AL / 2, -AW / 2, BOARD_Z0, AL / 2, AW / 2, AMP_Z1)
     parts_env = box(-AL / 2 + 1.5, -AW / 2 + 1.5, AMP_Z0, AL / 2 - 1.5, AW / 2 - 1.5, BOARD_Z0)
     for sx in (-1, 1):                                                   # keep 6 x 6 mm corners free (corbels)
@@ -188,8 +189,8 @@ def build():
     # pegs only under the board ends that stick out past the amp board (they stand on the floor outside the
     # piezo); the inner ends lie on the back of the amp board
     body = body.fuse(pegs_for(comps["LiPo"], [(x, -0.6 - LD) for x in (-LW / 2, LW / 2)], zc))
-    body = body.fuse(pegs_for(comps["SuperMini"], local_pts(S3L, S3W, S3_ANG, r_usb, (1.5,)), zc))
-    body = body.fuse(pegs_for(comps["Charger"], local_pts(CL, CW, CHG_ANG, r_usb, (1.5,)), zc))
+    body = body.fuse(pegs_for(comps["SuperMini"], [(S3_X + sx * S3W / 2, S3_Y1 - 1.5) for sx in (-1, 1)], zc))
+    body = body.fuse(pegs_for(comps["Charger"], [(CHG_X + sx * CW / 2, CHG_Y1 - 1.5) for sx in (-1, 1)], zc))
     for n in ("LiPo", "SuperMini", "Charger"):                 # guides never reach into another board's space
         body = body.cut(comps[n].fuse(movez(comps[n], 3.0)).fuse(movez(comps[n], 6.0)))
     # corbels (45 deg, no support) under the 4 amplifier corners + corner guides above them
@@ -201,10 +202,9 @@ def build():
             a = math.degrees(math.atan2(sy * AW / 2, sx * AL / 2))
             wedge = rotz(box(0, -3.5, 0, RO, 3.5, 60), a)
             body = body.fuse(ring.common(wedge).cut(board_hole))
-    # USB-C openings (plug face 8.9 x 3.2 -> 10 x 4.6 hole) + outside recess for the plug body; switch slot
-    for ang, zc_usb in ((S3_ANG, zc + 1.2 + 1.6), (CHG_ANG, zc + 1.6 + 1.6)):
-        body = body.cut(rotz(box(RI - 2, -5.0, zc_usb - 2.3, RO + 1, 5.0, zc_usb + 2.3), ang))
-        body = body.cut(rotz(box(RI + 1.3, -6.5, zc_usb - 3.75, RO + 1, 6.5, zc_usb + 3.75), ang))
+    # USB-C openings: 13 x 7.5 tunnel through the wall so the whole plug body reaches the port; switch slot
+    for x_usb, y_end, zc_usb in ((S3_X, S3_Y1, zc + S3T - 1.6), (CHG_X, CHG_Y1, zc + 1.6 + 1.6)):
+        body = body.cut(box(x_usb - 6.5, y_end + 0.5, zc_usb - 3.75, x_usb + 6.5, RO + 1, zc_usb + 3.75))
     body = body.cut(rotz(box(RI - 1, -3.7, sw_z - 1.7, RO + 1, 3.7, sw_z + 1.7), SW_ANG))
     body = body.cut(rotz(box(RI + 1.3, -5.0, sw_z - 3.0, RO + 1, 5.0, sw_z + 3.0), SW_ANG))
     body = clean(body)
@@ -237,8 +237,8 @@ def main():
             ("Luer lock", "ISO 80369-7 male: 6 % taper tip 3.96, double-start lead 5 mm, crest 7.3 / root 8.3"),
             ("Piezo", f"D{P['PIEZO_D']:.0f} glued on the D{2 * BOSS_R:.0f} pedestal above the Luer (centring lip)"),
             ("Amplifier", f"60 x 40 x 14, parts hang down over the piezo, board back at z = {AMP_Z1:.1f}; 4 corbels"),
-            ("LiPo / SuperMini / charger", f"on the amp board back (foam tape), z = {Z_DECK:.1f}; outer ends on pegs"),
-            ("Measure", "LiPo 40x30x6, SuperMini 22.5x18x4.5, charger 26x17x5, amp 60x40x14")]
+            ("LiPo / SuperMini / charger", f"on the amp board back (foam tape), z = {Z_DECK:.1f}; outer ends on pegs; both USB-C ports face the same side"),
+            ("Measure", "LiPo 40x30x6, SuperMini 25x18.2x4.1, charger 26x17x5, amp 60x40x14")]
     sheet.set("A1", "Item"); sheet.set("B1", "Value")
     for i, (a, b) in enumerate(rows, start=2):
         sheet.set(f"A{i}", a); sheet.set(f"B{i}", b)

@@ -35,7 +35,7 @@ Ready G-code for the Ender-3 V3 (PLA, Klipper `START_PRINT`): `../stl/gcode_ende
 
 - The 50 mm piezo covers the middle of the floor, so nothing stands on it. All pegs stand on the floor ring outside it.
 - The piezo wires are very short: the amp board is right above the piezo.
-- The SuperMini USB-C is at 58° and the TP4056 USB-C at 124°. Both have holes in the wall, so you can charge and flash with the cap on.
+- The SuperMini and TP4056 lie side by side, both USB-C ports facing the same side of the case. Each has a 13 × 7.5 mm hole in the wall that a USB-C plug fits through, so you can charge and flash with the cap on.
 - The switch slot is at 270°, z 18 (under the LiPo edge).
 - Vibration path: needle → Luer → solid pedestal → piezo.
 
@@ -53,7 +53,7 @@ Optional extras (not needed): GPIO2 through 4.7 kΩ / 10 kΩ (a second, scaled-d
 1. Glue the piezo (brass side down) flat on the pedestal with thin epoxy or CA. Lead the brass wire through the notch in the lip.
 2. Solder the piezo wires to the amp. Lower the amp board, **parts down**, onto the 4 corbels.
 3. Push the switch into its slot from inside.
-4. Stick 1 mm foam tape on the amp board back. Lay down the LiPo, SuperMini and TP4056 with each USB-C port lined up with its wall hole. Their outer ends sit on the pegs, inside the guides.
+4. Stick 1 mm foam tape on the amp board back. Lay down the LiPo, SuperMini (25 × 18.2 × 4.1) and TP4056, with each USB-C port pushed up to its wall hole. Their outer ends sit on the pegs, inside the guides.
 5. Wire everything. Put the foam pad on top, plus thicker foam on the two small boards. Screw the cap in **clockwise** until it is tight. The cap clamps the whole stack.
 
 ## Before you print
