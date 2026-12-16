@@ -10,10 +10,11 @@ Both sketches compile for the ESP32-S3 with Arduino-ESP32 core 3.1.1. There are 
 | SuperMini **3V3** | amplifier +3.3 V (J2.1) | orange / red |
 | SuperMini **GND** | amplifier GND (J2.2) | black |
 | amplifier OUT (J3.1) | SuperMini **GPIO1** | green |
-| amplifier OUT (J3.1) | **4.7 kΩ** → SuperMini **GPIO2** | green → resistor |
-| SuperMini **GPIO2** | **10 kΩ** → GND | resistor |
 | piezo | amplifier J1 (ceramic → J1.1, brass → J1.2) | short, under 15 cm |
 | (optional) 3V3 | button → **GPIO13** | trigger test |
+| (optional) amp OUT → 4.7 kΩ → GPIO2, and GPIO2 → 10 kΩ → GND | second "never clips" pin, only with `DUAL_PIN 1` | |
+
+**The standard build is just 3 wires: 3V3, GND, OUT → GPIO1.** The firmware reads only GPIO1, at 80 000 samples/s.
 
 Don't connect the LiPo/charger to the 5V pin while USB is plugged in.
 
@@ -30,7 +31,7 @@ Don't connect the LiPo/charger to the 5V pin while USB is plugged in.
    - the RGB LED cycling red → green → blue
    - chip info: "ESP32-S3, 2 cores"
    - a list of Wi-Fi networks (this proves the antenna works)
-   - live readings: with the amp powered, **GPIO1 ≈ 1650 mV** and **GPIO2 ≈ 1120 mV** at rest
+   - live readings: with the amp powered, **GPIO1 ≈ 1650 mV** at rest (the GPIO2 column shows random values when nothing is wired to it; ignore it)
    - tap the piezo → "signal on GPIO1"
    - press the button → the last column shows 1
 5. Then upload `needle_sensor/needle_sensor.ino` with the same settings. That is the real live-streaming firmware.
