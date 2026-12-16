@@ -47,19 +47,62 @@ def find_port():
 
 class Usb:
     def __init__(self, port):
-        self.ser = serial.Serial(port, 115200, timeout=0.02)   # native USB: the baud number is ignored
-        self.ser.reset_input_buffer()
+        self.port = port
+        self.ser = None
         self.buf = bytearray()
+        self.text = bytearray()
         self.stop = threading.Event()
+        self._open()
         threading.Thread(target=self._hello, daemon=True).start()
+
+    def _open(self):
+        # Open WITHOUT touching DTR/RTS: on the ESP32-S3 USB port those lines reset the chip
+        # (that is how the Arduino IDE restarts it for an upload).
+        while True:
+            try:
+                s = serial.Serial()
+                s.port, s.baudrate, s.timeout = self.port, 115200, 0.02   # native USB: baud is ignored
+                s.dtr, s.rts = False, False
+                s.open()
+                self.ser = s
+                return
+            except (serial.SerialException, OSError) as e:
+                print(f"   can't open {self.port} ({e}) - retrying ...")
+                time.sleep(1.0)
+
+    def _reopen(self):
+        print("   USB link lost (board reset or unplugged) - reconnecting ...")
+        try:
+            self.ser.close()
+        except Exception:
+            pass
+        time.sleep(1.0)
+        self.buf.clear()
+        self._open()
+        print(f"   reconnected to {self.port}")
 
     def _hello(self):                             # tells the ESP32 to keep streaming
         while not self.stop.is_set():
             try:
                 self.ser.write(b"hello\n")
-            except serial.SerialException:
-                return
+            except Exception:
+                pass                              # the main loop handles reconnecting
             self.stop.wait(1.0)
+
+    def _show_text(self, chunk):
+        """Print readable text lines the ESP32 sends (boot messages, 'ready' line) - helps when debugging."""
+        for b in chunk:
+            if b in (10, 13):
+                line = self.text.decode("ascii", "ignore").strip()
+                if len(line) > 3 and "NDL1" not in line:
+                    print(f"   board says: {line}")
+                self.text.clear()
+            elif 32 <= b < 127:
+                self.text.append(b)
+                if len(self.text) > 200:
+                    self.text.clear()
+            else:
+                self.text.clear()                 # binary data, not text
 
     def packet(self, timeout=0.5):
         """Next packet (bytes starting with b'NDL1') or None."""
@@ -82,7 +125,14 @@ class Usb:
                 del self.buf[:-4]
             if time.time() > t_end:
                 return None
-            self.buf += self.ser.read(max(1, self.ser.in_waiting))
+            try:
+                chunk = self.ser.read(max(1, self.ser.in_waiting))
+            except (serial.SerialException, OSError):
+                self._reopen()
+                return None
+            if self.buf.find(b"NDL1") < 0 and len(self.buf) < 64:
+                self._show_text(chunk)            # only while not inside the binary stream
+            self.buf += chunk
 
     def close(self):
         self.stop.set()
@@ -140,6 +190,7 @@ def main():
     got = lost = 0
     plot_buf = None
     t0 = t_stat = time.time()
+    t_warn = 0.0
     if a.plot:
         import matplotlib.pyplot as plt
         plt.ion()
@@ -156,7 +207,10 @@ def main():
         while not (a.seconds and time.time() - t0 > a.seconds):
             pkt = usb.packet()
             if pkt is None:
-                print("   no data - is needle_usb.ino uploaded and the Serial Monitor closed?")
+                if time.time() - t_warn > 3:
+                    t_warn = time.time()
+                    print("   no data yet - check: needle_usb.ino uploaded with 'USB CDC On Boot: Enabled', "
+                          "Serial Monitor closed, press RST on the board")
                 continue
             _, seq, fs_pkt, fmt, nch, trig, _ = HDR.unpack_from(pkt)
             codes = np.frombuffer(pkt[HDR.size:], "<u2")

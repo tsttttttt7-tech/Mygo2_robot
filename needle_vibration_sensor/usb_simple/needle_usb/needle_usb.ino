@@ -99,5 +99,7 @@ void setup() {
 }
 
 void loop() {
-  vTaskDelay(1000);                              // all work happens in adcTask
+  if (!streaming)                                // while waiting for the PC, say hello every 2 s
+    Serial.println("needle_usb ready: GPIO1, 80000 samples/s. Run needle_usb.py on the PC.");
+  vTaskDelay(2000);                              // the sampling work happens in adcTask
 }
