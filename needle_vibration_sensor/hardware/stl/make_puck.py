@@ -62,7 +62,7 @@ def radial_slot(deg, w, h, zc, r0, r1):
 
 def save(m, path):
     mesh = m.to_mesh()
-    t = trimesh.Trimesh(vertices=np.asarray(mesh.vert_properties)[:, :3], faces=np.asarray(mesh.tri_verts))
+    t = trimesh.Trimesh(vertices=np.asarray(mesh.vert_properties)[:, :3], faces=np.asarray(mesh.tri_verts), process=False)
     t.export(path)
     return t
 

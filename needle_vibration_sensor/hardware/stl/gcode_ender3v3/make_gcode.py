@@ -6,12 +6,14 @@
 """
 import os, subprocess, numpy as np, trimesh
 
+import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, "..", "surag_puck_screw")
+DESIGN = sys.argv[1] if len(sys.argv) > 1 else "puck"          # puck | plan_a_v2
+SRC = os.path.join(HERE, "..", {"puck": "surag_puck_screw", "plan_a_v2": "plan_a_v2"}[DESIGN])
 RDY = os.path.join(SRC, "print_ready")
+OUT = HERE if DESIGN == "puck" else os.path.join(HERE, DESIGN)
 INI = os.path.join(HERE, "ender3v3_pla.ini")
-FLIP = {"ps_base", "ps_cap", "ps_tray1", "ps_tray2", "luer_test_3.90", "luer_test_3.96", "luer_test_4.02"}
-FLIP -= {"luer_test_3.90", "luer_test_3.96", "luer_test_4.02"}          # test discs are already stub-up
+FLIP = {"ps_base", "ps_cap", "ps_tray1", "ps_tray2", "pa_base", "pa_cap"}   # test discs are already stub-up
 
 # plate: (gcode name, [(part, x, y)], layer, infill, pattern)
 PLATES = [
@@ -20,6 +22,13 @@ PLATES = [
     ("3_shell_and_cap_PLA_0.15mm", [("ps_shell", 110, 62), ("ps_cap", 110, 158)], 0.15, "30%", "gyroid"),
     ("4_trays_PLA_0.2mm", [("ps_tray1", 110, 64), ("ps_tray2", 110, 156)], 0.2, "25%", "gyroid"),
 ]
+if DESIGN == "plan_a_v2":
+    PLATES = [
+        ("1_luer_test_PLA_0.1mm", PLATES[0][1], 0.1, "100%", "rectilinear"),
+        ("2_base_luer_PLA_0.1mm", [("pa_base", 110, 110)], 0.1, "100%", "rectilinear"),
+        ("3_shell_and_cap_PLA_0.15mm", [("pa_shell", 110, 66), ("pa_cap", 110, 152)], 0.15, "30%", "gyroid"),
+        ("4_carrier_PLA_0.2mm", [("pa_carrier", 110, 110)], 0.2, "30%", "gyroid"),
+    ]
 
 
 def orient(name):
@@ -53,7 +62,8 @@ def main():
             p = os.path.join(RDY, f"_{name}_placed.stl")
             m.export(p)
             tmp.append(p)
-        out = os.path.join(HERE, plate + ".gcode")
+        os.makedirs(OUT, exist_ok=True)
+        out = os.path.join(OUT, plate + ".gcode")
         cmd = ["prusa-slicer", "--load", INI, "--layer-height", str(layer), "--first-layer-height", "0.2",
                "--fill-density", fill, "--fill-pattern", pat, "--merge", "--dont-arrange", "--export-gcode", "-o", out] + tmp
         if plate.startswith("1_"):
