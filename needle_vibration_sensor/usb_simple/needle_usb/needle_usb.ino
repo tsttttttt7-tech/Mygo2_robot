@@ -7,18 +7,24 @@
  *   Board: "ESP32S3 Dev Module"   USB CDC On Boot: "Enabled"   Flash Size: 4MB   PSRAM: Disabled
  *   (Boards Manager: "esp32 by Espressif Systems" 3.x)
  *
- * What it does: reads GPIO1 with the ADC at 80 000 samples/s (DMA, no gaps) and sends the samples over the
- * USB cable to needle_usb.py. It starts sending after the PC writes "hello" (the Python script does that),
- * so the Serial Monitor only shows one text line.
+ * What it does
+ *   - reads GPIO1 with the ADC at 80 000 samples/s (DMA, no gaps) and sends every sample over the USB cable
+ *   - starts sending after the PC writes "hello" (needle_usb.py does that once a second)
+ *   - every 2 s it also sends one text line with its factory ADC calibration (raw code -> millivolts),
+ *     so the PC can show real millivolts. The PC skips text between the binary frames.
  *
- * USB frame:  uint16 length | 'N''D''L''1' | uint32 seq | uint32 fs | uint8 fmt=1 | uint8 nch=1 | uint8 0 | uint8 0
- *             | 400 x uint16 raw 12-bit ADC codes (5 ms)
+ * USB frame:  uint16 length | 'N''D''L''1' | uint32 seq | uint32 fs | uint8 fmt=1 | uint8 nch=1
+ *             | uint8 trig=0 | uint8 ADC-overflow counter | 400 x uint16 raw 12-bit ADC codes (5 ms)
+ * Text line:  "needle_usb ready ... cal=<mV at code 0,256,...,3840,4095>"  (17 numbers)
  */
 #include "esp_adc/adc_continuous.h"
+#include "esp_adc/adc_cali.h"
+#include "esp_adc/adc_cali_scheme.h"
 
 static const uint32_t FS = 80000;                // samples per second
 static const int N = 400;                        // samples per frame = 5 ms
 static const adc_channel_t ADC_CH = ADC_CHANNEL_0;   // ADC1 channel 0 = GPIO1 on the ESP32-S3
+static const adc_atten_t ATTEN = ADC_ATTEN_DB_12;    // 0 .. ~3.1 V input range
 
 adc_continuous_handle_t adc;
 uint8_t raw[N * SOC_ADC_DIGI_RESULT_BYTES];
@@ -26,7 +32,31 @@ uint16_t samples[2 * N];
 int ns = 0;
 uint8_t frame[2 + 16 + 2 * N];
 uint32_t seq = 0, lastHello = 0;
-bool streaming = false;
+volatile bool streaming = false;
+volatile uint8_t adcOverflows = 0;               // DMA pool overflows (should stay 0)
+char calText[200] = "cal=none";
+
+static bool IRAM_ATTR onPoolOvf(adc_continuous_handle_t, const adc_continuous_evt_data_t *, void *) {
+  adcOverflows++;
+  return false;
+}
+
+void makeCalText() {                             // factory calibration -> table of 17 points
+  adc_cali_handle_t cali = NULL;
+  adc_cali_curve_fitting_config_t cc = {};
+  cc.unit_id = ADC_UNIT_1;
+  cc.chan = ADC_CH;
+  cc.atten = ATTEN;
+  cc.bitwidth = ADC_BITWIDTH_12;
+  if (adc_cali_create_scheme_curve_fitting(&cc, &cali) != ESP_OK) return;   // keep "cal=none"
+  int p = snprintf(calText, sizeof(calText), "cal=");
+  for (int i = 0; i <= 16; i++) {
+    int code = i < 16 ? i * 256 : 4095, mv = 0;
+    adc_cali_raw_to_voltage(cali, code, &mv);
+    p += snprintf(calText + p, sizeof(calText) - p, i ? ",%d" : "%d", mv);
+  }
+  adc_cali_delete_scheme_curve_fitting(cali);
+}
 
 void setupAdc() {
   adc_continuous_handle_cfg_t hc = {};
@@ -35,7 +65,7 @@ void setupAdc() {
   ESP_ERROR_CHECK(adc_continuous_new_handle(&hc, &adc));
 
   adc_digi_pattern_config_t pat = {};
-  pat.atten = ADC_ATTEN_DB_12;                   // 0 .. ~3.1 V input range
+  pat.atten = ATTEN;
   pat.channel = ADC_CH;
   pat.unit = ADC_UNIT_1;
   pat.bit_width = SOC_ADC_DIGI_MAX_BITWIDTH;     // 12 bit
@@ -47,6 +77,10 @@ void setupAdc() {
   cfg.conv_mode = ADC_CONV_SINGLE_UNIT_1;
   cfg.format = ADC_DIGI_OUTPUT_FORMAT_TYPE2;
   ESP_ERROR_CHECK(adc_continuous_config(adc, &cfg));
+
+  adc_continuous_evt_cbs_t cbs = {};
+  cbs.on_pool_ovf = onPoolOvf;
+  adc_continuous_register_event_callbacks(adc, &cbs, NULL);
   ESP_ERROR_CHECK(adc_continuous_start(adc));
 }
 
@@ -65,11 +99,11 @@ void sendFrame() {
   memcpy(frame + 2, "NDL1", 4);
   memcpy(frame + 6, &seq, 4);
   memcpy(frame + 10, &FS, 4);
-  frame[14] = 1; frame[15] = 1; frame[16] = 0; frame[17] = 0;
+  frame[14] = 1; frame[15] = 1; frame[16] = 0; frame[17] = adcOverflows;
   memcpy(frame + 18, samples, 2 * N);
   if (streaming && Serial.availableForWrite() >= (int)sizeof(frame))   // never block the sampling
-    Serial.write(frame, sizeof(frame));
-  seq++;                                          // counts every frame, so the PC can see any it missed
+    Serial.write(frame, sizeof(frame));                                // one write = one whole frame
+  seq++;                                          // counts every frame, so the PC sees any it missed
 }
 
 static void adcTask(void *) {
@@ -89,17 +123,21 @@ static void adcTask(void *) {
   }
 }
 
+void sayReady() {                                 // one text line, written in ONE call (never splits a frame)
+  static char line[300];
+  int n = snprintf(line, sizeof(line), "\r\nneedle_usb ready: GPIO1, %u samples/s, %s\r\n", (unsigned)FS, calText);
+  if (Serial.availableForWrite() >= n) Serial.write((uint8_t *)line, n);
+}
+
 void setup() {
   Serial.setTxBufferSize(16384);                 // ~50 ms of data, rides over USB hiccups
   Serial.begin(115200);                          // native USB: real speed is USB full-speed
+  makeCalText();
   setupAdc();
   xTaskCreatePinnedToCore(adcTask, "adc", 8192, NULL, 10, NULL, 1);
-  delay(500);
-  Serial.println("needle_usb ready: GPIO1, 80000 samples/s. Run needle_usb.py on the PC.");
 }
 
 void loop() {
-  if (!streaming)                                // while waiting for the PC, say hello every 2 s
-    Serial.println("needle_usb ready: GPIO1, 80000 samples/s. Run needle_usb.py on the PC.");
-  vTaskDelay(2000);                              // the sampling work happens in adcTask
+  sayReady();                                    // every 2 s (also while streaming: the PC reads the calibration)
+  vTaskDelay(2000);
 }
