@@ -17,8 +17,10 @@
  * Low latency: 5 ms packets, acquisition task pinned to its own core on dual-core chips,
  * Wi-Fi power-save off, SoftAP (no router in the path). Typical sensor-to-laptop delay: ~10-20 ms.
  *
- * The ESP32 creates the Wi-Fi network "NEEDLE-SENSOR" (password needle1234). Connect the laptop and run
- *   python software/receiver.py --live        (live puncture detection + optional classification)
+ * TWO ways to get the data (both work at the same time):
+ *   USB cable: python software/live.py --serial COM5      (any port name; no battery or Wi-Fi needed)
+ *   Wi-Fi    : join "NEEDLE-SENSOR" (password needle1234), then python software/live.py
+ * Over USB each packet is sent as  uint16 length | packet  once the laptop has written "hello" to the port.
  *
  * Packet (little endian):  'N''D''L''1' | uint32 seq | uint32 fs | uint8 fmt | uint8 nch | uint8 trig | uint8 rsv | payload
  *   fmt 1 = uint16 raw 12-bit ADC codes     fmt 2 = int24 packed, interleaved channels
@@ -75,7 +77,8 @@ static const uint16_t PORT = 5005;
 
 WiFiUDP udp;
 IPAddress client;
-volatile bool haveClient = false;
+volatile bool haveClient = false, serClient = false;
+uint32_t lastSerHello = 0;
 uint32_t seq = 0, lastHello = 0;
 uint8_t pkt[1472];
 
@@ -93,13 +96,24 @@ static void pollClient() {                       // laptop sends "hello" -> we s
     client = udp.remoteIP(); haveClient = true; lastHello = millis();
   }
   if (haveClient && millis() - lastHello > 5000) haveClient = false;   // laptop gone
+  if (Serial.available()) {                      // same "hello" over the USB cable -> stream over USB
+    while (Serial.available()) Serial.read();
+    serClient = true; lastSerHello = millis();
+  }
+  if (serClient && millis() - lastSerHello > 5000) serClient = false;
 }
 
 static void sendPacket(size_t len) {
-  if (!haveClient) { seq++; return; }
-  udp.beginPacket(client, PORT);
-  udp.write(pkt, len);
-  udp.endPacket();
+  if (haveClient) {
+    udp.beginPacket(client, PORT);
+    udp.write(pkt, len);
+    udp.endPacket();
+  }
+  if (serClient && Serial.availableForWrite() >= (int)len + 2) {   // never block the sampling
+    uint16_t L = len;
+    Serial.write((uint8_t *)&L, 2);
+    Serial.write(pkt, len);
+  }
   seq++;
 }
 
@@ -221,7 +235,8 @@ static void acqTask(void *) {
 }
 
 void setup() {
-  Serial.begin(115200);
+  Serial.setTxBufferSize(16384);                 // ~50 ms of data: rides over USB hiccups
+  Serial.begin(115200);                          // native USB: the real speed is USB full-speed, not 115200
   pinMode(PIN_TRIG, INPUT_PULLDOWN);
   setCpuFrequencyMhz(160);                       // 160 MHz is plenty (ADC/I2S run on DMA): ~20 mA less, longer battery life
   WiFi.mode(WIFI_AP);

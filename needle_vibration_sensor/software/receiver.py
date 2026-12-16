@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
-"""Receive the wireless needle sensor stream (UDP) and save it as a WAV file.
+"""Record the needle sensor stream (USB cable or Wi-Fi) and save it as a WAV file.
 
-1. Connect the laptop's Wi-Fi to "NEEDLE-SENSOR" (password needle1234).
-2. python receiver.py --seconds 20 --out data/fat/ins_001.wav
+USB cable:  python receiver.py --serial COM5 --seconds 20 --out data/fat/ins_001.wav
+Wi-Fi:      join "NEEDLE-SENSOR" (password needle1234), then  python receiver.py --seconds 20 --out ...
 
 Output WAV: float32, last channel = robot trigger (0/1). Lost packets are filled with zeros and reported.
   ESP32 ADC, dual-range (2 pins): ch0 = MERGED signal (use this), ch1 = direct pin, ch2 = divider pin
   PCM1808: ch0 = needle piezo, ch1 = 2nd piezo
 """
 import argparse
-import socket
 import struct
 import time
 
@@ -72,16 +71,14 @@ class DualRange:
         return ((out - 2048.0) / 2048.0).astype(np.float32)
 
 
-def receive(sock, seconds, esp_ip="192.168.4.1", port=5005, verbose=True):
+def receive(link, seconds, verbose=True):
     chunks, last_seq, lost, fs, t_end, t_hello = [], None, 0, None, time.time() + seconds, 0
     merger = None
-    sock.settimeout(0.5)
     while time.time() < t_end:
         if time.time() - t_hello > 1.0:            # keep-alive so the ESP keeps streaming to us
-            sock.sendto(b"hello", (esp_ip, port)); t_hello = time.time()
-        try:
-            data, _ = sock.recvfrom(2048)
-        except socket.timeout:
+            link.hello(); t_hello = time.time()
+        data = link.recv()
+        if data is None:
             if verbose:
                 print("waiting for sensor ...")
             continue
@@ -100,7 +97,7 @@ def receive(sock, seconds, esp_ip="192.168.4.1", port=5005, verbose=True):
         last_seq, fs = seq, fs_pkt
         chunks.append(np.hstack([x, np.full((len(x), 1), trig, np.float32)]))
     if not chunks:
-        raise SystemExit("no data received - is the laptop connected to NEEDLE-SENSOR?")
+        raise SystemExit(f"no data received on {link.name} - check the cable / port name or the Wi-Fi")
     return np.vstack(chunks), fs, lost, len(chunks)
 
 
@@ -108,14 +105,15 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--seconds", type=float, default=10)
     p.add_argument("--out", default="wireless.wav")
+    p.add_argument("--serial", help="USB port of the ESP32 (e.g. COM5, /dev/ttyACM0); omit to use Wi-Fi")
     p.add_argument("--esp", default="192.168.4.1")
     p.add_argument("--port", type=int, default=5005)
     a = p.parse_args()
 
     import soundfile as sf
-    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    s.bind(("0.0.0.0", a.port))
-    x, fs, lost, n = receive(s, a.seconds, a.esp, a.port)
+    from link import open_link
+    link = open_link(a.serial, a.esp, a.port)
+    x, fs, lost, n = receive(link, a.seconds)
     sf.write(a.out, x, fs, subtype="FLOAT")
     print(f"saved {a.out}: {len(x)/fs:.1f} s @ {fs} Hz, {x.shape[1]-1} signal ch + trigger, "
           f"lost packets {lost}/{n + lost} ({100*lost/max(1, n+lost):.2f} %)")

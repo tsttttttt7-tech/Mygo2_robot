@@ -44,10 +44,21 @@ On the laptop, run `pip install esptool`, then:
 
 Or use the web flasher in Chrome: https://espressif.github.io/esptool-js/ (address 0x0).
 
-## Live test
-1. Flash `needle_sensor`.
-2. Connect the laptop's Wi-Fi to **NEEDLE-SENSOR** (password `needle1234`).
-3. Run:
+## Live test over the USB cable (no battery, no Wi-Fi)
+1. Flash `needle_sensor` (file 2). Keep the USB cable plugged in: it powers the board and carries the data.
+2. Close the Arduino Serial Monitor. Only one program can use the port.
+3. On the laptop, run:
 
-       python software/live.py                       # live view + puncture detection
-       python software/receiver.py --seconds 20      # or record a WAV
+       pip install pyserial
+       python software/live.py --ports                  # shows the port, e.g. COM5
+       python software/live.py --serial COM5            # live view + puncture detection
+       python software/receiver.py --serial COM5 --seconds 20 --out test.wav   # record a WAV
+
+4. Tap the piezo and you'll see `PUNCTURE` lines. Data arrives at 80 000 samples/s.
+
+## Live test over Wi-Fi (later, with the battery)
+1. Connect the laptop's Wi-Fi to **NEEDLE-SENSOR** (password `needle1234`).
+2. Run the same commands without `--serial`:
+
+       python software/live.py
+       python software/receiver.py --seconds 20

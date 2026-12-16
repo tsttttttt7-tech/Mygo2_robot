@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """LIVE needle-puncture detection (and optional tissue classification) from the wireless sensor.
 
-1. Laptop Wi-Fi -> "NEEDLE-SENSOR" (password needle1234)
-2. python live.py                              # live puncture detection
+USB cable (no battery needed):  python live.py --serial COM5     (python live.py --ports lists the ports)
+Wi-Fi: join "NEEDLE-SENSOR" (password needle1234), then:
+   python live.py                              # live puncture detection
    python live.py --model model.joblib         # + tissue class ~0.1 s after each puncture
    python live.py --out session.wav            # also save the raw stream
 
@@ -11,7 +12,6 @@ Classification uses exactly the same pre-processing and features as analyze.py (
 """
 import argparse
 import collections
-import socket
 import struct
 import sys
 import threading
@@ -21,6 +21,7 @@ import numpy as np
 from scipy import signal
 
 import analyze
+from link import list_ports, open_link
 from receiver import HDR, DualRange, decode
 
 
@@ -88,6 +89,8 @@ class Live:
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--serial", help="USB port of the ESP32 (e.g. COM5, /dev/ttyACM0); omit to use Wi-Fi")
+    ap.add_argument("--ports", action="store_true", help="list USB serial ports and exit")
     ap.add_argument("--esp", default="192.168.4.1")
     ap.add_argument("--port", type=int, default=5005)
     ap.add_argument("--esp-port", type=int, default=None, help=argparse.SUPPRESS)   # testing only
@@ -96,33 +99,33 @@ def main():
     ap.add_argument("--seconds", type=float, default=0, help="stop after N s (0 = until Ctrl+C)")
     ap.add_argument("--out", help="also save the raw stream to this WAV")
     a = ap.parse_args()
+    if a.ports:
+        for dev, desc in list_ports():
+            print(f"{dev:20s} {desc}")
+        return
     model = None
     if a.model:
         import joblib
         model = joblib.load(a.model)
         print("model classes:", list(model.classes_))
 
-    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    s.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 1 << 20)
-    s.bind(("0.0.0.0", a.port))
-    s.settimeout(0.5)
+    link = open_link(a.serial, a.esp, a.port, a.esp_port)
     stop = threading.Event()
 
     def hello():
         while not stop.is_set():
-            s.sendto(b"hello", (a.esp, a.esp_port or a.port))
+            link.hello()
             stop.wait(1.0)
     threading.Thread(target=hello, daemon=True).start()
 
     live, last_seq, lost, got, saved, merger = None, None, 0, 0, [], None
     t0 = time.time()
     t_stat = t0
-    print("waiting for NEEDLE-SENSOR ...")
+    print(f"waiting for the sensor on {link.name} ...")
     try:
         while not (a.seconds and time.time() - t0 > a.seconds):
-            try:
-                data, _ = s.recvfrom(2048)
-            except socket.timeout:
+            data = link.recv()
+            if data is None:
                 continue
             magic, seq, fs, fmt, nch, trig, _ = HDR.unpack_from(data)
             if magic != b"NDL1":

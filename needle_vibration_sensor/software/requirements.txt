@@ -5,3 +5,4 @@ soundfile
 sounddevice
 joblib
 matplotlib
+pyserial
