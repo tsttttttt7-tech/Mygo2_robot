@@ -8,7 +8,9 @@
 #   2. Cap  = screws INTO the body (internal thread at the rim) and clamps the whole stack through foam
 # Stack (bottom -> top): Luer socket + pedestal with the 50 mm piezo glued on it -> amplifier board (parts hang
 # down over the piezo) on 4 corbels -> LiPo / SuperMini / charger lying on the back of the amp board, their outer
-# ends on pegs that stand on the floor outside the piezo -> foam pad -> cap.
+# ends in push-fit cradles that stand on the floor outside the piezo -> foam pad -> cap.
+# Push-fit: every board drops into its own pocket and is gripped by small vertical CRUSH RIBS (0.3 mm squeeze),
+# so it snaps tight by hand - no screws, no glue (only the piezo is glued, for sound coupling).
 import math
 import os
 
@@ -109,15 +111,21 @@ def luer_socket():
 
 
 # ---------------------------------------------------------------- holders
-def pegs_for(footprint, corners, z_top, guide_h=3.0, size=3.0):
-    """Corner pegs: full height under the board corner, plus a guide that rises above it outside the footprint."""
-    out = None
-    for (x, y) in corners:
-        peg = box(x - size / 2, y - size / 2, P["FLOOR"] - 0.01, x + size / 2, y + size / 2, z_top)
-        guide = box(x - size / 2, y - size / 2, z_top - 0.01, x + size / 2, y + size / 2, z_top + guide_h).cut(footprint)
-        s = peg.fuse(guide)
-        out = s if out is None else out.fuse(s)
-    return out
+CLR, SQUEEZE, RIB_R = 0.15, 0.3, 0.6          # pocket clearance, crush-rib squeeze, rib radius
+
+
+def rib(x, y, z0, z1):
+    """Vertical crush rib with a chamfered top (lead-in), centre already offset by RIB_R - SQUEEZE from the face."""
+    return cyl(RIB_R, z0, z1 - 0.6, x, y).fuse(Part.makeCone(RIB_R, 0.2, 0.6, V(x, y, z1 - 0.6)))
+
+
+def cradle(x0, y0, x1, y1, z_deck, keep_out, wall=1.6, rim=3.0, ledge=3.0):
+    """Push-fit cradle for a module (footprint x0..x1, y0..y1): a frame standing on the floor (ledge under the
+    module + wall around it), the walls rise `rim` mm above the deck; keep_out is cut away (piezo, amp board)."""
+    frame = box(x0 - wall, y0 - wall, P["FLOOR"] - 0.01, x1 + wall, y1 + wall, z_deck + rim)
+    frame = frame.cut(box(x0 + ledge, y0 + ledge, 0, x1 - ledge, y1 - ledge, 60))
+    frame = frame.cut(box(x0 - CLR, y0 - CLR, z_deck, x1 + CLR, y1 + CLR, 60))
+    return frame.cut(keep_out).common(cyl(RI + 0.5, 0, 60))
 
 
 def local_pts(length, width, ang, r_out, us):
@@ -186,28 +194,40 @@ def build():
     body = body.cut(lcut)
     assert v0 - body.Volume > 300, "Luer socket cut failed"
     body = body.fuse(taper)
-    # pegs only under the board ends that stick out past the amp board (they stand on the floor outside the
-    # piezo); the inner ends lie on the back of the amp board
-    body = body.fuse(pegs_for(comps["LiPo"], [(x, -0.6 - LD) for x in (-LW / 2, LW / 2)], zc))
-    body = body.fuse(pegs_for(comps["SuperMini"], [(S3_X + sx * S3W / 2, S3_Y1 - 1.5) for sx in (-1, 1)], zc))
-    body = body.fuse(pegs_for(comps["Charger"], [(CHG_X + sx * CW / 2, CHG_Y1 - 1.5) for sx in (-1, 1)], zc))
-    for n in ("LiPo", "SuperMini", "Charger"):                 # guides never reach into another board's space
+    # push-fit cradles under the board ends that stick out past the amp board (they stand on the floor outside
+    # the piezo); the inner ends lie on the back of the amp board (foam tape)
+    keep_out = cyl(BOSS_R + 0.8, 0, 60).fuse(box(-AL / 2 - 0.6, -AW / 2 - 0.6, 0, AL / 2 + 0.6, AW / 2 + 0.6, 60))
+    body = body.fuse(cradle(-LW / 2, -0.6 - LD, LW / 2, -0.6, zc, keep_out))
+    body = body.fuse(cradle(S3_X - S3W / 2, S3_Y1 - S3L, S3_X + S3W / 2, S3_Y1, zc, keep_out))
+    body = body.fuse(cradle(CHG_X - CW / 2, CHG_Y1 - CL, CHG_X + CW / 2, CHG_Y1, zc, keep_out))
+    for n in ("LiPo", "SuperMini", "Charger"):                 # walls never reach into another board's space
         body = body.cut(comps[n].fuse(movez(comps[n], 3.0)).fuse(movez(comps[n], 6.0)))
+    o = RIB_R - SQUEEZE                                        # rib centre offset outside the board face
+    ribs = [(-LW / 2 - o, -26.0), (LW / 2 + o, -26.0), (0.0, -0.6 - LD - o), (-10.0, -0.6 - LD - o), (10.0, -0.6 - LD - o),
+            (S3_X - S3W / 2 - o, S3_Y1 - 2.0), (S3_X + S3W / 2 + o, S3_Y1 - 2.0),
+            (CHG_X - CW / 2 - o, CHG_Y1 - 2.0), (CHG_X + CW / 2 + o, CHG_Y1 - 2.0)]
+    for (x, y) in ribs:
+        body = body.fuse(rib(x, y, zc - 0.5, zc + 3.0))
     # corbels (45 deg, no support) under the 4 amplifier corners + corner guides above them
     ring = cyl(RI + 0.5, BOARD_Z0 - 4.0, BOARD_Z0).cut(cone(RI, RI - 4.0, BOARD_Z0 - 4.0, BOARD_Z0))
-    ring = ring.fuse(cyl(RI + 0.5, BOARD_Z0 - 0.01, AMP_Z1 + 0.6).cut(cyl(RI - 4.0, 0, 60)))
-    board_hole = box(-AL / 2 - 0.3, -AW / 2 - 0.3, BOARD_Z0, AL / 2 + 0.3, AW / 2 + 0.3, 60)
+    ring = ring.fuse(cyl(RI + 0.5, BOARD_Z0 - 0.01, AMP_Z1 + 1.5).cut(cyl(RI - 4.0, 0, 60)))
+    board_hole = box(-AL / 2 - CLR, -AW / 2 - CLR, BOARD_Z0, AL / 2 + CLR, AW / 2 + CLR, 60)
     for sx in (-1, 1):
         for sy in (-1, 1):
             a = math.degrees(math.atan2(sy * AW / 2, sx * AL / 2))
             wedge = rotz(box(0, -3.5, 0, RO, 3.5, 60), a)
             body = body.fuse(ring.common(wedge).cut(board_hole))
+            o = RIB_R - SQUEEZE                                 # 2 crush ribs per corner grip the PCB edge
+            body = body.fuse(rib(sx * (AL / 2 + o), sy * (AW / 2 - 2.5), BOARD_Z0, AMP_Z1 + 1.5))
+            body = body.fuse(rib(sx * (AL / 2 - 2.5), sy * (AW / 2 + o), BOARD_Z0, AMP_Z1 + 1.5))
     # USB-C openings: 13 x 7.5 tunnel through the wall so the whole plug body reaches the port; switch slot
     for x_usb, y_end, zc_usb in ((S3_X, S3_Y1, zc + S3T - 1.6), (CHG_X, CHG_Y1, zc + 1.6 + 1.6)):
         body = body.cut(box(x_usb - 6.5, y_end + 0.5, zc_usb - 3.75, x_usb + 6.5, RO + 1, zc_usb + 3.75))
     body = body.cut(rotz(box(RI - 1, -3.7, sw_z - 1.7, RO + 1, 3.7, sw_z + 1.7), SW_ANG))
     body = body.cut(rotz(box(RI + 1.3, -5.0, sw_z - 3.0, RO + 1, 5.0, sw_z + 3.0), SW_ANG))
     body = clean(body)
+    if not body.isValid():
+        body.fix(1e-4, 1e-4, 1e-4)
 
     # ---------------- cap (screws in) ----------------
     mr = rc - P["TCLR"]                                       # male core radius
@@ -237,7 +257,8 @@ def main():
             ("Luer lock", "ISO 80369-7 male: 6 % taper tip 3.96, double-start lead 5 mm, crest 7.3 / root 8.3"),
             ("Piezo", f"D{P['PIEZO_D']:.0f} glued on the D{2 * BOSS_R:.0f} pedestal above the Luer (centring lip)"),
             ("Amplifier", f"60 x 40 x 14, parts hang down over the piezo, board back at z = {AMP_Z1:.1f}; 4 corbels"),
-            ("LiPo / SuperMini / charger", f"on the amp board back (foam tape), z = {Z_DECK:.1f}; outer ends on pegs; both USB-C ports face the same side"),
+            ("LiPo / SuperMini / charger", f"on the amp board back (foam tape), z = {Z_DECK:.1f}; outer ends in push-fit cradles; both USB-C ports face the same side"),
+            ("Push-fit", f"pockets +{CLR} mm, crush ribs squeeze {SQUEEZE} mm: press each board in by hand, it stays"),
             ("Measure", "LiPo 40x30x6, SuperMini 25x18.2x4.1, charger 26x17x5, amp 60x40x14")]
     sheet.set("A1", "Item"); sheet.set("B1", "Value")
     for i, (a, b) in enumerate(rows, start=2):
