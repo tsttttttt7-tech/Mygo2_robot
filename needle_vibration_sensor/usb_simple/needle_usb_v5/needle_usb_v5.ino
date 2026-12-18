@@ -9,7 +9,7 @@
  *
  * What it does
  *   - reads GPIO1 with the ADC at 80 000 samples/s (DMA, no gaps) and sends every sample over the USB cable
- *   - starts sending after the PC writes "hello" (needle_usb.py does that once a second)
+ *   - starts sending after the PC writes "hello" (needle_usb_v5.py does that once a second)
  *   - every 2 s it also sends one text line with its factory ADC calibration (raw code -> millivolts),
  *     so the PC can show real millivolts. The PC skips text between the binary frames.
  *
@@ -140,7 +140,7 @@ void sayReady() {                                 // one text line, written in O
   static char line[300];
   int n = adcError[0]
       ? snprintf(line, sizeof(line), "\r\nneedle_usb %s\r\n", adcError)
-      : snprintf(line, sizeof(line), "\r\nneedle_usb ready: GPIO1, %u samples/s, %s\r\n", (unsigned)FS, calText);
+      : snprintf(line, sizeof(line), "\r\nneedle_usb v5 ready: GPIO1, %u samples/s, %s\r\n", (unsigned)FS, calText);
   if (Serial.availableForWrite() >= n) Serial.write((uint8_t *)line, n);
 }
 
@@ -148,7 +148,7 @@ void setup() {
   Serial.setTxBufferSize(16384);                 // ~50 ms of data, rides over USB hiccups
   Serial.begin(115200);                          // native USB: real speed is USB full-speed
   delay(300);
-  Serial.print("\r\nneedle_usb starting\r\n");
+  Serial.print("\r\nneedle_usb v5 starting\r\n");
   makeCalText();
   if (setupAdc()) xTaskCreatePinnedToCore(adcTask, "adc", 8192, NULL, 10, NULL, 1);
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Needle piezo sensor over the USB cable (ESP32-S3 SuperMini + needle_usb.ino).
+"""Needle piezo sensor over the USB cable (ESP32-S3 SuperMini + needle_usb_v5.ino).
 
 Live:  puncture detection, live RMS / dominant frequency / rest level / clipping / lost-data counters,
        mains-hum notch tuned automatically, optional live waveform window.
@@ -9,15 +9,15 @@ After: spectrum, summary picture, puncture close-ups, noise-reduced copy, range/
 Install once:   pip install pyserial numpy scipy matplotlib
 
 Run:
-    python needle_usb.py                          # finds the SuperMini, records until ENTER / Ctrl+C / Stop
-    python needle_usb.py --plot                   # + live waveform window
-    python needle_usb.py --name fat               # folder name starts with "fat" (e.g. tissue type)
-    python needle_usb.py --seconds 20             # stop by itself after 20 s
-    python needle_usb.py --gain 31.6              # show values at the piezo (amp gain), not at the ADC pin
-    python needle_usb.py --hum 50                 # fixed mains notch (default: measured), --hum 0 = off
-    python needle_usb.py --no-save                # only watch
-    python needle_usb.py --analyze recordings/fat_20261217_013500     # redo the analysis of a saved run
-    python needle_usb.py --port /dev/ttyACM0      # if it can't find the board by itself (--ports lists them)
+    python needle_usb_v5.py                          # finds the SuperMini, records until ENTER / Ctrl+C / Stop
+    python needle_usb_v5.py --plot                   # + live waveform window
+    python needle_usb_v5.py --name fat               # folder name starts with "fat" (e.g. tissue type)
+    python needle_usb_v5.py --seconds 20             # stop by itself after 20 s
+    python needle_usb_v5.py --gain 31.6              # show values at the piezo (amp gain), not at the ADC pin
+    python needle_usb_v5.py --hum 50                 # fixed mains notch (default: measured), --hum 0 = off
+    python needle_usb_v5.py --no-save                # only watch
+    python needle_usb_v5.py --analyze recordings/fat_20261217_013500     # redo the analysis of a saved run
+    python needle_usb_v5.py --port /dev/ttyACM0      # if it can't find the board by itself (--ports lists them)
 
 Close the Arduino Serial Monitor first: only one program can use the port.
 
@@ -86,7 +86,7 @@ def find_port():
 
 
 class Usb:
-    """Binary frames from needle_usb.ino + the text lines it sends between them."""
+    """Binary frames from needle_usb_v5.ino + the text lines it sends between them."""
 
     def __init__(self, port):
         self.port, self.ser = port, None
@@ -691,9 +691,9 @@ def main():
                         print("\n   board is running but sends no samples - press RST on the board")
                     elif "ESP-ROM" in seen:
                         print("\n   the board restarts but the sketch prints nothing -> in Arduino IDE set\n"
-                              "   Tools > USB CDC On Boot > Enabled (board: ESP32S3 Dev Module) and upload needle_usb.ino again")
+                              "   Tools > USB CDC On Boot > Enabled (board: ESP32S3 Dev Module) and upload needle_usb_v5.ino again")
                     else:
-                        print("\n   no data yet - check: needle_usb.ino uploaded, Serial Monitor closed, "
+                        print("\n   no data yet - check: needle_usb_v5.ino uploaded, Serial Monitor closed, "
                               "press RST on the board")
                 continue
             _, seq, fs_pkt, fmt, nch, _, ovf_b = HDR.unpack_from(pkt)
@@ -788,7 +788,7 @@ def main():
         try:
             analyze(folder, a.noise_s)
         except Exception as e:
-            print(f"analysis failed ({e}). The recording is safe; retry with:  python needle_usb.py --analyze {folder}")
+            print(f"analysis failed ({e}). The recording is safe; retry with:  python needle_usb_v5.py --analyze {folder}")
 
 
 if __name__ == "__main__":
