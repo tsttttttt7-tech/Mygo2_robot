@@ -9,15 +9,15 @@ After: spectrum, summary picture, puncture close-ups, noise-reduced copy, range/
 Install once:   pip install pyserial numpy scipy matplotlib
 
 Run:
-    python needle_usb_v5.py                          # finds the SuperMini, records until ENTER / Ctrl+C / Stop
-    python needle_usb_v5.py --plot                   # + live waveform window
-    python needle_usb_v5.py --name fat               # folder name starts with "fat" (e.g. tissue type)
-    python needle_usb_v5.py --seconds 20             # stop by itself after 20 s
-    python needle_usb_v5.py --gain 31.6              # show values at the piezo (amp gain), not at the ADC pin
-    python needle_usb_v5.py --hum 50                 # fixed mains notch (default: measured), --hum 0 = off
-    python needle_usb_v5.py --no-save                # only watch
-    python needle_usb_v5.py --analyze recordings/fat_20261217_013500     # redo the analysis of a saved run
-    python needle_usb_v5.py --port /dev/ttyACM0      # if it can't find the board by itself (--ports lists them)
+    python needle_usb_v6.py                          # finds the SuperMini, records until ENTER / Ctrl+C / Stop
+    python needle_usb_v6.py --plot                   # + live waveform window
+    python needle_usb_v6.py --name fat               # folder name starts with "fat" (e.g. tissue type)
+    python needle_usb_v6.py --seconds 20             # stop by itself after 20 s
+    python needle_usb_v6.py --gain 31.6              # show values at the piezo (amp gain), not at the ADC pin
+    python needle_usb_v6.py --hum 50                 # fixed mains notch (default: measured), --hum 0 = off
+    python needle_usb_v6.py --no-save                # only watch
+    python needle_usb_v6.py --analyze recordings/fat_20261217_013500     # redo the analysis of a saved run
+    python needle_usb_v6.py --port /dev/ttyACM0      # if it can't find the board by itself (--ports lists them)
 
 Close the Arduino Serial Monitor first: only one program can use the port.
 
@@ -68,7 +68,8 @@ UPDATE_S = 0.5                            # live status / metrics interval
 BANDS = [(20, 100), (100, 1000), (1000, 5000), (5000, 10000), (10000, 20000), (20000, 40000)]
 HIGHPASS_HZ = 20.0                        # metrics / analysis: removes DC drift and slow movement
 DETECT_BAND = (50.0, 20000.0)             # puncture detector band
-HUM_HARMONICS, NOTCH_Q = 5, 15.0
+HUM_MAX_HZ, NOTCH_BW = 2000.0, 3.0       # notch every mains harmonic up to 2 kHz, each 3 Hz wide
+HUM_NOMINAL = 50.0                        # Iraq / Europe; the real value is measured while recording
 PRE_S, POST_S, REFRACTORY_S = 0.010, 0.090, 0.060
 
 BLUE, ORANGE, AQUA, YELLOW, VIOLET, RED, INK, MUTED, GRID = (
@@ -286,10 +287,11 @@ def make_sos(fs, hum, band=None, highpass=None):
     if highpass:
         sos.append(signal.butter(2, highpass, "highpass", fs=fs, output="sos"))
     if hum:
-        for k in range(1, HUM_HARMONICS + 1):
-            if k * hum < 0.45 * fs:
-                b, a = signal.iirnotch(k * hum, NOTCH_Q, fs=fs)
-                sos.append(signal.tf2sos(b, a))
+        k = 1
+        while k * hum <= min(HUM_MAX_HZ, 0.45 * fs):    # generators / chargers make a long comb of harmonics
+            b, a = signal.iirnotch(k * hum, k * hum / NOTCH_BW, fs=fs)
+            sos.append(signal.tf2sos(b, a))
+            k += 1
     return np.vstack(sos) if sos else np.array([[1.0, 0, 0, 1.0, 0, 0]])
 
 
@@ -312,8 +314,11 @@ class Live:
     def __init__(self, fs, gain, hum_mode, k):
         self.fs, self.gain, self.k = fs, gain, k
         self.hum_auto = str(hum_mode) == "auto"
-        self.hum = None if self.hum_auto or float(hum_mode) == 0 else float(hum_mode)
-        self.hum_buf, self.hum_n = [], 0
+        if self.hum_auto:
+            self.hum = HUM_NOMINAL                      # notch 50 Hz from the first sample, refine when measured
+        else:
+            self.hum = None if float(hum_mode) == 0 else float(hum_mode)
+        self.hum_buf, self.hum_n, self.hum_next = [], 0, 3
         self.rest = None
         self.n = 0
         self.base = collections.deque(maxlen=400)       # ~2 s of quiet 5 ms block RMS values
@@ -335,16 +340,17 @@ class Live:
         else:
             self.rest += (float(np.mean(mv)) - self.rest) * min(1.0, len(mv) / (5 * self.fs))
         x = (mv - self.rest) / self.gain                # signal at the piezo (or at the ADC pin if gain = 1)
-        if self.hum_auto:
+        if self.hum_auto:                               # measure the mains hum at 3 s, then every 10 s
             self.hum_buf.append(x); self.hum_n += len(x)
-            if self.hum_n >= 3 * self.fs:               # after 3 s: measure the mains hum once
-                self.hum_auto = False
+            while sum(len(b) for b in self.hum_buf) > 3 * self.fs:
+                self.hum_buf.pop(0)
+            if self.hum_n >= self.hum_next * self.fs:
+                self.hum_next += 10
                 h = estimate_hum(np.concatenate(self.hum_buf), self.fs)
-                self.hum_buf = []
-                if h:
+                if h and abs(h - self.hum) > 0.05:
                     self.hum = h
                     self._filters()
-                    print(f"\n   mains hum measured at {h:.2f} Hz - notch filter tuned to it")
+                    print(f"\n   mains hum measured at {h:.2f} Hz - notch filters (all harmonics to 2 kHz) tuned to it")
         y = self.met(x)
         self.recent.append(y); self.recent_n += len(y)
         while self.recent_n - len(self.recent[0]) >= self.fs:     # keep 1 s
@@ -788,7 +794,7 @@ def main():
         try:
             analyze(folder, a.noise_s)
         except Exception as e:
-            print(f"analysis failed ({e}). The recording is safe; retry with:  python needle_usb_v5.py --analyze {folder}")
+            print(f"analysis failed ({e}). The recording is safe; retry with:  python needle_usb_v6.py --analyze {folder}")
 
 
 if __name__ == "__main__":

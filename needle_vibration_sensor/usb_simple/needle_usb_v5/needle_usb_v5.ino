@@ -9,7 +9,7 @@
  *
  * What it does
  *   - reads GPIO1 with the ADC at 80 000 samples/s (DMA, no gaps) and sends every sample over the USB cable
- *   - starts sending after the PC writes "hello" (needle_usb_v5.py does that once a second)
+ *   - starts sending after the PC writes "hello" (needle_usb_v6.py does that once a second)
  *   - every 2 s it also sends one text line with its factory ADC calibration (raw code -> millivolts),
  *     so the PC can show real millivolts. The PC skips text between the binary frames.
  *
