@@ -91,7 +91,7 @@ class Usb:
     def __init__(self, port):
         self.port, self.ser = port, None
         self.buf, self.text = bytearray(), bytearray()
-        self.cal, self.last_line = None, ""
+        self.cal, self.last_line, self.seen_text = None, "", ""
         self.stop = threading.Event()
         self._open()
         threading.Thread(target=self._hello, daemon=True).start()
@@ -145,6 +145,7 @@ class Usb:
                             self.cal = np.array(vals, float)
                     except ValueError:
                         pass
+                self.seen_text = (self.seen_text + " " + line)[-3000:]
                 if line != self.last_line:
                     print(f"\n   board says: {line}")
                     self.last_line = line
@@ -683,8 +684,17 @@ def main():
             if pkt is None:
                 if time.time() - t_warn > 3:
                     t_warn = time.time()
-                    print("\n   no data yet - check: needle_usb.ino uploaded with 'USB CDC On Boot: Enabled', "
-                          "Serial Monitor closed, press RST on the board")
+                    seen = usb.seen_text
+                    if "ADC ERROR" in seen:
+                        print("\n   the board says its ADC failed (see above) - send me that line")
+                    elif "needle_usb" in seen:
+                        print("\n   board is running but sends no samples - press RST on the board")
+                    elif "ESP-ROM" in seen:
+                        print("\n   the board restarts but the sketch prints nothing -> in Arduino IDE set\n"
+                              "   Tools > USB CDC On Boot > Enabled (board: ESP32S3 Dev Module) and upload needle_usb.ino again")
+                    else:
+                        print("\n   no data yet - check: needle_usb.ino uploaded, Serial Monitor closed, "
+                              "press RST on the board")
                 continue
             _, seq, fs_pkt, fmt, nch, _, ovf_b = HDR.unpack_from(pkt)
             if fmt != 1 or nch != 1:

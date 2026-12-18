@@ -17,6 +17,12 @@
  *             | uint8 trig=0 | uint8 ADC-overflow counter | 400 x uint16 raw 12-bit ADC codes (5 ms)
  * Text line:  "needle_usb ready ... cal=<mV at code 0,256,...,3840,4095>"  (17 numbers)
  */
+#if !CONFIG_IDF_TARGET_ESP32S3
+#error "Wrong board: choose Tools > Board > esp32 > ESP32S3 Dev Module"
+#endif
+#if !ARDUINO_USB_CDC_ON_BOOT
+#error "Set Tools > USB CDC On Boot > Enabled  (otherwise nothing comes out of the USB cable)"
+#endif
 #include "esp_adc/adc_continuous.h"
 #include "esp_adc/adc_cali.h"
 #include "esp_adc/adc_cali_scheme.h"
@@ -35,6 +41,7 @@ uint32_t seq = 0, lastHello = 0;
 volatile bool streaming = false;
 volatile uint8_t adcOverflows = 0;               // DMA pool overflows (should stay 0)
 char calText[200] = "cal=none";
+char adcError[80] = "";                          // filled if the ADC cannot start (shown in the ready line)
 
 static bool IRAM_ATTR onPoolOvf(adc_continuous_handle_t, const adc_continuous_evt_data_t *, void *) {
   adcOverflows++;
@@ -58,11 +65,17 @@ void makeCalText() {                             // factory calibration -> table
   adc_cali_delete_scheme_curve_fitting(cali);
 }
 
-void setupAdc() {
+bool ok(esp_err_t e, const char *what) {          // report instead of rebooting, so the PC can show it
+  if (e == ESP_OK) return true;
+  snprintf(adcError, sizeof(adcError), "ADC ERROR in %s: %s", what, esp_err_to_name(e));
+  return false;
+}
+
+bool setupAdc() {
   adc_continuous_handle_cfg_t hc = {};
   hc.max_store_buf_size = 16 * sizeof(raw);
   hc.conv_frame_size = sizeof(raw);
-  ESP_ERROR_CHECK(adc_continuous_new_handle(&hc, &adc));
+  if (!ok(adc_continuous_new_handle(&hc, &adc), "new_handle")) return false;
 
   adc_digi_pattern_config_t pat = {};
   pat.atten = ATTEN;
@@ -76,12 +89,12 @@ void setupAdc() {
   cfg.sample_freq_hz = FS;
   cfg.conv_mode = ADC_CONV_SINGLE_UNIT_1;
   cfg.format = ADC_DIGI_OUTPUT_FORMAT_TYPE2;
-  ESP_ERROR_CHECK(adc_continuous_config(adc, &cfg));
+  if (!ok(adc_continuous_config(adc, &cfg), "config")) return false;
 
   adc_continuous_evt_cbs_t cbs = {};
   cbs.on_pool_ovf = onPoolOvf;
   adc_continuous_register_event_callbacks(adc, &cbs, NULL);
-  ESP_ERROR_CHECK(adc_continuous_start(adc));
+  return ok(adc_continuous_start(adc), "start");
 }
 
 void checkPc() {                                  // PC writes "hello" about once a second while it listens
@@ -125,16 +138,19 @@ static void adcTask(void *) {
 
 void sayReady() {                                 // one text line, written in ONE call (never splits a frame)
   static char line[300];
-  int n = snprintf(line, sizeof(line), "\r\nneedle_usb ready: GPIO1, %u samples/s, %s\r\n", (unsigned)FS, calText);
+  int n = adcError[0]
+      ? snprintf(line, sizeof(line), "\r\nneedle_usb %s\r\n", adcError)
+      : snprintf(line, sizeof(line), "\r\nneedle_usb ready: GPIO1, %u samples/s, %s\r\n", (unsigned)FS, calText);
   if (Serial.availableForWrite() >= n) Serial.write((uint8_t *)line, n);
 }
 
 void setup() {
   Serial.setTxBufferSize(16384);                 // ~50 ms of data, rides over USB hiccups
   Serial.begin(115200);                          // native USB: real speed is USB full-speed
+  delay(300);
+  Serial.print("\r\nneedle_usb starting\r\n");
   makeCalText();
-  setupAdc();
-  xTaskCreatePinnedToCore(adcTask, "adc", 8192, NULL, 10, NULL, 1);
+  if (setupAdc()) xTaskCreatePinnedToCore(adcTask, "adc", 8192, NULL, 10, NULL, 1);
 }
 
 void loop() {
