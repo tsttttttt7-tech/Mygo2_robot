@@ -5,7 +5,11 @@
 # Small SURAG-style sensor, ESP32-S3 SuperMini.  Only TWO casing parts:
 #   1. Body = case + male Luer LOCK in one piece (the Luer sits in a socket in the floor, so nothing sticks out
 #      and the whole body prints upright with no supports)
-#   2. Cap  = screws INTO the body (internal thread at the rim) and clamps the whole stack through foam
+#   2. Cap  = screws INTO the body (internal thread at the rim) and clamps the whole stack through foam.
+#      Three caps share the same thread plug, so any of them fits the same body:
+#        Cap_Normal  - plain knurled cap
+#        Cap_JAKA    - bolts to a JAKA Zu tool flange (ISO 9409-1-50-4-M6: 4 x M6 on PCD 50 + 6 mm dowel pin)
+#        Cap_Grip    - handle for inserting the needle by hand
 # Stack (bottom -> top): Luer socket + pedestal with the 50 mm piezo glued on it -> amplifier board (parts hang
 # down over the piezo) on 4 corbels -> LiPo / SuperMini / charger lying on the back of the amp board, their outer
 # ends in push-fit cradles that stand on the floor outside the piezo -> foam pad -> cap.
@@ -34,6 +38,8 @@ P = dict(
     FOAM=1.6,         # foam pad between the LiPo and the cap
     RC=37.0, RR=38.0, PITCH=2.5, TCLR=0.3, THREAD_H=5.0,  # cap thread (female crest/root in the body)
     CAP_T=3.0,
+    FLANGE_D=63.0, FLANGE_PCD=50.0, FLANGE_H=10.0,   # JAKA Zu / ISO 9409-1-50-4-M6 adapter boss
+    GRIP_L=72.0,                                     # handle length above the flare
     LUER_TIP=3.96,
 )
 RI, RO = P["RI"], P["RO"]
@@ -229,9 +235,14 @@ def build():
     if not body.isValid():
         body.fix(1e-4, 1e-4, 1e-4)
 
-    # ---------------- cap (screws in) ----------------
+    caps = {k: make_cap(k, rc, rr, fprof) for k in ("normal", "jaka", "grip")}
+    return body, caps, comps
+
+
+def cap_core(rc, rr, fprof):
+    """Disc (sits on the body rim) + threaded plug that screws into the body."""
     mr = rc - P["TCLR"]                                       # male core radius
-    cap = cyl(RO, Z_RIM, Z_TOP - 0.8).fuse(cone(RO, RO - 0.8, Z_TOP - 0.8, Z_TOP))
+    cap = cyl(RO, Z_RIM, Z_TOP)
     plug = cyl(mr + 0.1, Z_PRESS, Z_RIM + 0.01)              # core 0.1 over the tooth root: no coincident faces
     mprof = [(r - P["TCLR"], z) for r, z in fprof]
     tooth = helix_sweep(mprof, P["PITCH"], Z_PRESS + 0.6, Z_RIM + 2.5).common(cyl(rr, Z_PRESS + 0.8, Z_RIM - 0.2))
@@ -239,16 +250,68 @@ def build():
     plug = plug.fuse(tooth)
     assert plug.Volume - v0 > 300, "male thread fuse failed"
     plug = plug.cut(cyl(mr + 2, Z_PRESS - 1, Z_PRESS + 0.8).cut(cone(mr - 0.8, mr + 0.2, Z_PRESS, Z_PRESS + 1.0)))
-    cap = cap.fuse(plug)
+    return cap.fuse(plug)
+
+
+def knurl(cap, z1):
     for k in range(48):                                       # grip knurl on the cap edge
-        cap = cap.cut(rotz(box(RO - 0.6, -0.5, Z_RIM + 0.3, RO + 1, 0.5, Z_TOP - 0.8), k * 7.5))
-    cap = cap.cut(cyl(RO - 7, Z_TOP - 0.4, Z_TOP + 1).cut(cyl(RO - 8, Z_TOP - 1, Z_TOP + 2)))   # decorative ring
-    cap = clean(cap)
-    return body, cap, comps
+        cap = cap.cut(rotz(box(RO - 0.6, -0.5, Z_RIM + 0.3, RO + 1, 0.5, z1), k * 7.5))
+    return cap
+
+
+def revolve(prof_rz):
+    """Solid of revolution from an (r, z) outline (first/last point on the axis)."""
+    w = Part.makePolygon([V(r, 0, z) for r, z in prof_rz] + [V(prof_rz[0][0], 0, prof_rz[0][1])])
+    return Part.Face(w).revolve(V(0, 0, 0), V(0, 0, 1), 360)
+
+
+def make_cap(kind, rc, rr, fprof):
+    cap = cap_core(rc, rr, fprof)
+    if kind == "normal":
+        cap = cap.cut(cyl(RO + 1, Z_TOP - 0.8, Z_TOP + 1).cut(cone(RO, RO - 0.8, Z_TOP - 0.8, Z_TOP)))
+        cap = knurl(cap, Z_TOP - 0.8)
+        cap = cap.cut(cyl(RO - 7, Z_TOP - 0.4, Z_TOP + 1).cut(cyl(RO - 8, Z_TOP - 1, Z_TOP + 2)))  # decorative ring
+    elif kind == "jaka":
+        # adapter boss: 45 deg flare from the disc to the D63 flange face (prints face-down, no supports)
+        fr = P["FLANGE_D"] / 2
+        zf = Z_TOP + P["FLANGE_H"]                            # flange contact face
+        cap = cap.fuse(cone(RO, fr, Z_TOP - 0.01, Z_TOP + (RO - fr)))
+        cap = cap.fuse(cyl(fr, Z_TOP + (RO - fr) - 0.01, zf))
+        cap = cap.cut(cyl(fr + 1, zf - 0.6, zf + 1).cut(cone(fr, fr - 0.6, zf - 0.6, zf)))   # edge chamfer
+        cap = knurl(cap, Z_TOP)
+        pr = P["FLANGE_PCD"] / 2
+        for k in range(4):                                    # 4 x M6 at 45/135/225/315 deg
+            a = math.radians(45 + 90 * k)
+            x, y = pr * math.cos(a), pr * math.sin(a)
+            cap = cap.cut(cyl(3.3, Z_PRESS - 1, zf + 1, x, y))                 # 6.6 clearance hole
+            cap = cap.cut(cyl(5.6, Z_PRESS - 1, Z_PRESS + 9.0, x, y))          # 11.2 counterbore (head inside)
+        cap = cap.cut(cyl(3.05, zf - 7.0, zf + 1, pr, 0.0))                    # 6 mm dowel pin hole (on PCD)
+        cap = cap.cut(cyl(2.0, zf - 0.5, zf + 1).fuse(cone(2.0, 3.0, zf - 0.5, zf + 0.01)))  # centre mark
+    elif kind == "grip":
+        # handle: 45 deg flare from the disc, waisted neck, palm bulge, flat end (prints end-down, no supports)
+        z0, L = Z_TOP, P["GRIP_L"]
+        prof = [(0, z0 - 0.01), (RO, z0 - 0.01), (14.0, z0 + RO - 14.0), (13.0, z0 + RO - 14.0 + 6),
+                (16.0, z0 + RO - 14.0 + 34), (15.0, z0 + RO - 14.0 + L - 1.0), (14.0, z0 + RO - 14.0 + L),
+                (0, z0 + RO - 14.0 + L)]
+        cap = cap.fuse(revolve(prof))
+        cap = knurl(cap, Z_TOP)
+        zt = z0 + RO - 14.0
+        def r_at(z):                                          # handle radius at height z (profile interpolation)
+            pts = prof[2:-1]
+            for (r0, z0_), (r1, z1_) in zip(pts, pts[1:]):
+                if z0_ <= z <= z1_:
+                    return r0 + (r1 - r0) * (z - z0_) / (z1_ - z0_)
+            return pts[-1][0]
+        for k in range(10):                                   # shallow finger rings (0.7 deep, 1.6 wide)
+            zz = zt + 12 + 5.5 * k
+            ring = cyl(20, zz, zz + 1.6).cut(cyl(min(r_at(zz), r_at(zz + 1.6)) - 0.7, zz - 1, zz + 3))
+            cap = cap.cut(ring)
+    return clean(cap)
 
 
 def main():
-    body, cap, comps = build()
+    body, caps, comps = build()
+    cap = caps["normal"]
     doc = App.newDocument("Mini_Puck_V3")
     sheet = doc.addObject("Spreadsheet::Sheet", "Dimensions")
     rows = [("Outside", f"D{2 * RO:.0f} x {Z_TOP:.1f} mm, Luer inside the floor (nothing sticks out)"),
@@ -265,7 +328,8 @@ def main():
         sheet.set(f"A{i}", a); sheet.set(f"B{i}", b)
     case = doc.addObject("App::DocumentObjectGroup", "Casing_2_parts")
     o = doc.addObject("Part::Feature", "Body_Case_and_Luer"); o.Shape = body; case.addObject(o)
-    o = doc.addObject("Part::Feature", "Cap_ScrewIn"); o.Shape = cap; case.addObject(o)
+    for k, n in (("normal", "Cap_ScrewIn"), ("jaka", "Cap_JAKA_Flange"), ("grip", "Cap_Hand_Grip")):
+        o = doc.addObject("Part::Feature", n); o.Shape = caps[k]; case.addObject(o)
     grp = doc.addObject("App::DocumentObjectGroup", "Components_reference")
     for n, s in comps.items():
         o = doc.addObject("Part::Feature", n); o.Shape = s; grp.addObject(o)
@@ -273,13 +337,15 @@ def main():
     path = os.path.join(OUT, "Mini_Puck_V3.FCStd")
     doc.saveAs(path)
     import Mesh
-    for n, s in (("mp_body", body), ("mp_cap", cap)):
+    for n, s in (("mp_body", body), ("mp_cap", cap), ("mp_cap_jaka", caps["jaka"]), ("mp_cap_grip", caps["grip"])):
         m = Mesh.Mesh(s.tessellate(0.02))
         os.makedirs(os.path.join(OUT, "stl", "components"), exist_ok=True)
         m.write(os.path.join(OUT, "stl", n + ".stl"))
     for n, s in comps.items():
         Mesh.Mesh(s.tessellate(0.05)).write(os.path.join(OUT, "stl", "components", n + ".stl"))
-    print("valid body", body.isValid(), "cap", cap.isValid(), "vol", round(body.Volume), round(cap.Volume))
+    print("valid body", body.isValid(), {k: (c.isValid(), round(c.Volume)) for k, c in caps.items()})
+    for k, c in caps.items():
+        b = c.BoundBox; print("cap", k, "height", round(b.ZMax - Z_RIM, 1), "top z", round(b.ZMax, 1))
     print("size D", 2 * RO, "height", Z_TOP, "rim", Z_RIM, "press", Z_PRESS, "saved", path)
 
 

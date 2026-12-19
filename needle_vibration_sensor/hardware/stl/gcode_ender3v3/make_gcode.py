@@ -14,7 +14,7 @@ SRC = os.path.join(HERE, "..", {"puck": "surag_puck_screw", "plan_a_v2": "plan_a
 RDY = os.path.join(SRC, "print_ready")
 OUT = HERE if DESIGN == "puck" else os.path.join(HERE, DESIGN)
 INI = os.path.join(HERE, "ender3v3_pla.ini")
-FLIP = {"ps_base", "ps_cap", "ps_tray1", "ps_tray2", "pa_base", "pa_cap", "mp_cap"}   # test discs are already stub-up
+FLIP = {"ps_base", "ps_cap", "ps_tray1", "ps_tray2", "pa_base", "pa_cap", "mp_cap", "mp_cap_jaka", "mp_cap_grip"}   # test discs are already stub-up
 
 # plate: (gcode name, [(part, x, y)], layer, infill, pattern)
 PLATES = [
@@ -37,6 +37,8 @@ if DESIGN == "mini_puck":     # body prints upright (Luer socket on the bed), ca
         ("1_luer_test_PLA_0.1mm", PLATES[0][1], 0.1, "100%", "rectilinear"),
         ("2_body_with_luer_PLA_0.12mm", [("mp_body", 110, 110)], 0.12, "35%", "gyroid"),
         ("3_screw_cap_PLA_0.15mm", [("mp_cap", 110, 110)], 0.15, "30%", "gyroid"),
+        ("4_jaka_flange_cap_PLA_0.15mm", [("mp_cap_jaka", 110, 110)], 0.15, "50%", "gyroid"),   # robot load: denser
+        ("5_hand_grip_cap_PLA_0.15mm", [("mp_cap_grip", 110, 110)], 0.15, "25%", "gyroid"),      # prints handle-down
     ]
 
 
@@ -77,8 +79,8 @@ def main():
                "--fill-density", fill, "--fill-pattern", pat, "--merge", "--dont-arrange", "--export-gcode", "-o", out] + tmp
         if plate.startswith("1_"):
             cmd[1:1] = ["--brim-width", "4"]
-        elif "body" in plate:
-            cmd[1:1] = ["--brim-width", "5"]      # tall 80 mm part: brim keeps the edge down
+        elif "body" in plate or "grip" in plate:
+            cmd[1:1] = ["--brim-width", "5"]      # tall parts: brim keeps the edge down
         res = subprocess.run(cmd, capture_output=True, text=True)
         for p in tmp:
             os.remove(p)

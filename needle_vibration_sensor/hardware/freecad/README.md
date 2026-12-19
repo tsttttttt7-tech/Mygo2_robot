@@ -6,6 +6,10 @@
 |---|------|------------|-------|
 | 1 | `Body_Case_and_Luer` (`stl/mp_body.stl`) | Case + **male Luer LOCK** (ISO 80369-7 taper + double-start thread), all one piece. The Luer sits in a socket in the floor, so nothing sticks out. | upright, 0.12 mm, 35% gyroid, brim 5 mm, **no supports** (6 h 37 min, 64 g) |
 | 2 | `Cap_ScrewIn` (`stl/mp_cap.stl`) | Screw-in lid (internal thread Ø76 × 2.5 mm pitch, right-hand, **turn clockwise to close**) | flipped, flat disc on the bed, 0.15 mm, 30% (2 h, 25 g) |
+| 2b | `Cap_JAKA_Flange` (`stl/mp_cap_jaka.stl`) | Same screw-in lid, with a Ø63 face that bolts to the **JAKA Zu tool flange** (ISO 9409-1-50-4-M6) | flipped, flange face on the bed, 0.15 mm, 50% (5 h 52 min, 56 g) |
+| 2c | `Cap_Hand_Grip` (`stl/mp_cap_grip.stl`) | Same screw-in lid, with a 72 mm handle (finger rings + knurl) for inserting the needle **by hand** | flipped, handle end on the bed, 0.15 mm, 25%, brim 5 mm (6 h 27 min, 76 g) |
+
+**Choose one cap.** All three have the same thread, so any of them screws onto the same body.
 
 Open **`Mini_Puck_V3.FCStd`** in FreeCAD 1.0+. In the model tree:
 - `Casing_2_parts`: the 2 printable parts
@@ -15,7 +19,18 @@ Open **`Mini_Puck_V3.FCStd`** in FreeCAD 1.0+. In the model tree:
 Ready G-code for the Ender-3 V3 (PLA, Klipper `START_PRINT`): `../stl/gcode_ender3v3/mini_puck/`
 1. `1_luer_test_PLA_0.1mm.gcode`: three small Luer test pieces (tip 3.90 / 3.96 / 4.02). **Print these first** and try them on your needle.
 2. `2_body_with_luer_PLA_0.12mm.gcode`
-3. `3_screw_cap_PLA_0.15mm.gcode`
+3. `3_screw_cap_PLA_0.15mm.gcode`: normal cap
+4. `4_jaka_flange_cap_PLA_0.15mm.gcode`: robot cap (JAKA Zu)
+5. `5_hand_grip_cap_PLA_0.15mm.gcode`: hand-grip cap
+
+## The 3 caps
+- **Normal** (`Cap_ScrewIn`): flat, 3 mm above the rim, knurled edge.
+- **JAKA Zu** (`Cap_JAKA_Flange`): adds 13 mm above the rim. Its top face matches the robot's tool flange: 4 × Ø6.6 holes on a Ø50 circle (at 45°, 135°, 225°, 315°), plus a Ø6 dowel hole 7 mm deep on the circle at 0° (to line it up).
+  - Bolts: **4 × M6 × 16 socket head** (DIN 912). They go in from the inside of the cap. The heads sit in Ø11.2 counterbores, so they stay clear of the foam pad.
+  - Order: (1) bolt the cap alone to the flange, with a Ø6 pin in the dowel hole; (2) screw the body onto the cap.
+  - Check your flange first: M6 thread depth ≥ 8 mm. There is no spigot for the Ø31.5 centring recess (so the cap prints without supports); the dowel pin does the centring.
+  - The 4 counterbores and the 50% infill are for the robot load. Tighten the M6 bolts gently in PLA (about 3 N·m, not the 13 N·m used for steel).
+- **Hand grip** (`Cap_Hand_Grip`): a handle 72 mm long, Ø28–32 with finger rings, and a cone down to the case. Hold it like a pen/screwdriver handle with the needle pointing down, and push straight. The needle, case and handle stay on one line, so your push goes straight into the needle.
 
 ## What goes where (bottom → top)
 
@@ -67,7 +82,8 @@ Optional extras (not needed): GPIO2 through 4.7 kΩ / 10 kΩ (a second, scaled-d
 - PLA from an FDM printer is not medical-grade. Use this for bench and phantom tests only.
 
 ## Checks done (mesh, manifold3d)
-- body and cap watertight; no part clashes with another
+- body and all 3 caps watertight; no part clashes with another
+- JAKA and grip caps: seated 0 overlap, unscrew 0 overlap (same thread as the normal cap)
 - cap seated: 0 overlap; unscrewing it over 2 turns: 0 overlap; the threads interlock
 - Luer hub: seated 0; unscrews over 1 turn freely; a straight pull is blocked (it locks)
 - each board goes straight in; it only touches the crush ribs (0.3 mm squeeze each, as intended)
