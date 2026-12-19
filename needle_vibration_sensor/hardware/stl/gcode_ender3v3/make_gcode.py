@@ -8,13 +8,17 @@ import os, subprocess, numpy as np, trimesh
 
 import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
-DESIGN = sys.argv[1] if len(sys.argv) > 1 else "puck"          # puck | plan_a_v2 | mini_puck
+DESIGN = sys.argv[1] if len(sys.argv) > 1 else "puck"          # puck | plan_a_v2 | wireless_sensor | wire_sensor
+SENSOR = DESIGN in ("wireless_sensor", "wire_sensor")            # these keep their G-code in their own folder
 SRC = os.path.join(HERE, "..", {"puck": "surag_puck_screw", "plan_a_v2": "plan_a_v2",
-                                "mini_puck": os.path.join("..", "freecad", "stl")}[DESIGN])
+                                "wireless_sensor": os.path.join("..", "wireless_sensor", "stl"),
+                                "wire_sensor": os.path.join("..", "wire_sensor", "stl")}[DESIGN])
 RDY = os.path.join(SRC, "print_ready")
-OUT = HERE if DESIGN == "puck" else os.path.join(HERE, DESIGN)
+OUT = (HERE if DESIGN == "puck" else os.path.join(HERE, "..", "..", DESIGN, "gcode_ender3v3") if SENSOR
+       else os.path.join(HERE, DESIGN))
+PFX = {"wireless_sensor": "wireless", "wire_sensor": "wire"}.get(DESIGN, "")
 INI = os.path.join(HERE, "ender3v3_pla.ini")
-FLIP = {"ps_base", "ps_cap", "ps_tray1", "ps_tray2", "pa_base", "pa_cap", "mp_cap", "mp_cap_jaka", "mp_cap_grip"}   # test discs are already stub-up
+FLIP = {"ps_base", "ps_cap", "ps_tray1", "ps_tray2", "pa_base", "pa_cap"} | {f"{p}_cap{s}" for p in ("wireless", "wire") for s in ("", "_jaka", "_grip")}   # test discs are already stub-up
 
 # plate: (gcode name, [(part, x, y)], layer, infill, pattern)
 PLATES = [
@@ -32,13 +36,13 @@ if DESIGN == "plan_a_v2":
     ]
 
 
-if DESIGN == "mini_puck":     # body prints upright (Luer socket on the bed), cap flipped (disc on the bed)
+if SENSOR:     # body prints upright (Luer socket on the bed), cap flipped (disc on the bed)
     PLATES = [
         ("1_luer_test_PLA_0.1mm", PLATES[0][1], 0.1, "100%", "rectilinear"),
-        ("2_body_with_luer_PLA_0.12mm", [("mp_body", 110, 110)], 0.12, "35%", "gyroid"),
-        ("3_screw_cap_PLA_0.15mm", [("mp_cap", 110, 110)], 0.15, "30%", "gyroid"),
-        ("4_jaka_flange_cap_PLA_0.15mm", [("mp_cap_jaka", 110, 110)], 0.15, "50%", "gyroid"),   # robot load: denser
-        ("5_hand_grip_cap_PLA_0.15mm", [("mp_cap_grip", 110, 110)], 0.15, "25%", "gyroid"),      # prints handle-down
+        ("2_body_with_luer_PLA_0.12mm", [(PFX + "_body", 110, 110)], 0.12, "35%", "gyroid"),
+        ("3_screw_cap_PLA_0.15mm", [(PFX + "_cap", 110, 110)], 0.15, "30%", "gyroid"),
+        ("4_jaka_flange_cap_PLA_0.15mm", [(PFX + "_cap_jaka", 110, 110)], 0.15, "50%", "gyroid"),   # robot load: denser
+        ("5_hand_grip_cap_PLA_0.15mm", [(PFX + "_cap_grip", 110, 110)], 0.15, "25%", "gyroid"),      # prints handle-down
     ]
 
 
