@@ -27,6 +27,7 @@ Ready G-code for the Ender-3 V3 (PLA, Klipper `START_PRINT`): `../stl/gcode_ende
 - **Normal** (`Cap_ScrewIn`): flat, 3 mm above the rim, knurled edge.
 - **JAKA Zu** (`Cap_JAKA_Flange`): adds 13 mm above the rim. Its top face matches the robot's tool flange: 4 × Ø6.6 holes on a Ø50 circle (at 45°, 135°, 225°, 315°), plus a Ø6 dowel hole 7 mm deep on the circle at 0° (to line it up).
   - Bolts: **4 × M6 × 16 socket head** (DIN 912). They go in from the inside of the cap. The heads sit in Ø11.2 counterbores, so they stay clear of the foam pad.
+  - Picture: `images/jaka_cap_assembly_v1.png`
   - Order: (1) bolt the cap alone to the flange, with a Ø6 pin in the dowel hole; (2) screw the body onto the cap.
   - Check your flange first: M6 thread depth ≥ 8 mm. There is no spigot for the Ø31.5 centring recess (so the cap prints without supports); the dowel pin does the centring.
   - The 4 counterbores and the 50% infill are for the robot load. Tighten the M6 bolts gently in PLA (about 3 N·m, not the 13 N·m used for steel).
