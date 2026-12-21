@@ -9,7 +9,7 @@ needle_classify.py  -  ONLINE needle layer classifier for the ESP32-S3 SuperMini
 
 Nothing is trained beforehand: the first layer is learnt in the first ~0.5 s, every new one when it appears.
 
-Install once:   pip install numpy scipy pyserial
+Install once:   pip install numpy scipy pyserial matplotlib
 Close the Arduino Serial Monitor first: only one program can use the port.
 
 Run:
@@ -17,6 +17,8 @@ Run:
     python needle_classify.py --check             5 s test: link, rest voltage, noise floor, mains hum
     python needle_classify.py --port COM5         if it can't find the board (--ports lists them)
     python needle_classify.py --file recordings/live_X.wav      replay a saved session through the same code
+    python needle_classify.py --plot              live + a WINDOW: waveform with a colour per tissue (like the plots)
+    python needle_classify.py --view recordings/a.wav recordings/b.wav   saved sessions, one coloured panel each
     python needle_classify.py --help              every option
 
 Every run: keep the needle STILL, touching nothing, for the first 1.5 s (the noise floor is measured there).
@@ -1137,6 +1139,160 @@ class Out:
 
 
 # ==============================================================================================================
+# SCREEN: waveform (grey) with a coloured background for every tissue, white = IDLE, black triangle = event
+# ==============================================================================================================
+COLORS = ["#7fc97f", "#fdb462", "#80b1d3", "#fb8072", "#bc80bd", "#ffed6f", "#8dd3c7", "#bebada"]   # tissue 1, 2, 3 ...
+
+
+def tissue_color(n):
+    return COLORS[(n - 1) % len(COLORS)]
+
+
+def _pyplot():
+    try:
+        import matplotlib.pyplot as plt
+    except ImportError:
+        sys.exit("matplotlib is not installed:  pip install matplotlib")
+    return plt
+
+
+class Track:
+    """What the screen needs: a 20 ms min/max envelope of the signal, the tissue of every hop (0 = none / idle)
+    and the times of the events (tap / puncture)."""
+    def __init__(self, fs=FS, hop=320):
+        self.fs, self.hop = fs, hop
+        self.pend, self.lo, self.hi = np.zeros(0), [], []
+        self.t, self.lab, self.gate, self.events = [], [], [], []
+
+    def add_signal(self, x):
+        self.pend = np.concatenate([self.pend, np.asarray(x, float)])
+        k = len(self.pend) // self.hop
+        if k:
+            b = self.pend[:k * self.hop].reshape(k, self.hop)
+            self.lo += b.min(1).tolist(); self.hi += b.max(1).tolist()
+            self.pend = self.pend[k * self.hop:]
+
+    def add_event(self, e):
+        """one pipeline event per hop: live colour = the tissue the smoother holds now"""
+        g, tis = e.get("gate", "run"), e.get("tissue")
+        self.t.append(e["t"]); self.gate.append(g)
+        self.lab.append(0 if tis is None or g in ("idle", "nosignal") else tis + 1)
+
+    def finalize(self, segs):
+        """final colours = the cleaned segments (exactly what _segments.csv says); idle hops stay white"""
+        t, g = np.array(self.t), np.array(self.gate)
+        lab = np.zeros(len(t), int)
+        for l, s0, s1, d in segs:
+            lab[(t >= s0) & (t < s1)] = l + 1
+        lab[(g == "idle") | (g == "nosignal")] = 0
+        self.lab = lab.tolist()
+
+
+def draw_track(ax, tr, title, x0=0.0, x1=None):
+    from matplotlib.patches import Patch
+    from matplotlib.lines import Line2D
+    ax.clear()
+    lo, hi = np.array(tr.lo), np.array(tr.hi)
+    te = (np.arange(len(lo)) + 0.5) * tr.hop / tr.fs
+    x1 = x1 if x1 is not None else (te[-1] if len(te) else 1.0)
+    sel = te >= x0
+    te, lo, hi = te[sel], lo[sel], hi[sel]
+    k = max(1, len(lo) // 3000)                                         # at most ~3000 columns: fast to draw
+    if k > 1:
+        m = len(lo) // k * k
+        te, lo, hi = te[:m].reshape(-1, k).mean(1), lo[:m].reshape(-1, k).min(1), hi[:m].reshape(-1, k).max(1)
+    if len(te):
+        ax.plot(np.repeat(te, 2), np.column_stack([lo, hi]).ravel(), color="#555555", lw=0.5, zorder=2)
+        lim = max(1e-4, float(np.percentile(np.maximum(-lo, hi), 99.9))) * 1.15
+        ax.set_ylim(-lim, lim)
+    lab, tt, h = np.array(tr.lab, int), np.array(tr.t), tr.hop / tr.fs / 2
+    spans = {}
+    if len(lab):
+        edges = np.flatnonzero(np.diff(lab)) + 1
+        for s0, s1 in zip(np.r_[0, edges], np.r_[edges, len(lab)]):
+            if lab[s0] > 0 and tt[s1 - 1] + h >= x0:
+                spans.setdefault(int(lab[s0]), []).append((tt[s0] - h, tt[s1 - 1] - tt[s0] + 2 * h))
+    for L, xr in spans.items():
+        ax.broken_barh(xr, (0, 1), facecolors=tissue_color(L), alpha=0.85, zorder=1, transform=ax.get_xaxis_transform())
+    ev = [t for t in tr.events if t >= x0]
+    if ev:
+        ax.plot(ev, [0.96] * len(ev), "v", color="black", ms=4, zorder=3, transform=ax.get_xaxis_transform())
+    ax.set_xlim(x0, max(x1, x0 + 1.0))
+    ax.set_title(title, fontsize=10)
+    ax.set_yticks([])
+    handles = [Patch(color=tissue_color(L), label=f"tissue {L}") for L in sorted(spans)]
+    if ev:
+        handles.append(Line2D([], [], marker="v", ls="", color="black", label="event (tap / puncture)"))
+    if handles:
+        ax.legend(handles=handles, loc="upper right", fontsize=8, framealpha=0.8, ncol=min(len(handles), 5))
+
+
+class LiveView:
+    """the live window: redrawn ~3 times a second, shows the whole session (or the last --plot-sec seconds)"""
+    def __init__(self, title, window_s=0.0):
+        self.plt = _pyplot()
+        self.plt.ion()
+        self.fig, self.ax = self.plt.subplots(figsize=(13, 4))
+        self.ax.set_xlabel("time (s)")
+        self.title, self.w, self.t_last = title, window_s, 0.0
+        self.fig.tight_layout()
+        self.plt.show(block=False)
+
+    def alive(self):
+        return self.plt.fignum_exists(self.fig.number)
+
+    def update(self, tr, now_text, force=False):
+        if not force and time.monotonic() - self.t_last < 0.3:
+            return
+        end = len(tr.lo) * tr.hop / tr.fs
+        x0 = max(0.0, end - self.w) if self.w else 0.0
+        draw_track(self.ax, tr, f"{self.title}        NOW: {now_text}", x0, max(end, x0 + 1.0))
+        self.ax.set_xlabel("time (s)")
+        self.fig.canvas.draw_idle(); self.fig.canvas.flush_events()
+        self.t_last = time.monotonic()
+
+    def final(self, tr, title, png):
+        draw_track(self.ax, tr, title)
+        self.ax.set_xlabel("time (s)")
+        self.fig.tight_layout()
+        if png:
+            self.fig.savefig(png, dpi=130)
+            print(f"saved picture: {png}")
+        print("close the window to finish.")
+        self.plt.ioff(); self.plt.show()
+
+
+def view_files(paths, a):
+    """--view: classify saved sessions (same code, as fast as possible) and stack them like the plots"""
+    plt = _pyplot()
+    fig, axs = plt.subplots(len(paths), 1, figsize=(13, 2.6 * len(paths)), squeeze=False)
+    for ax, path in zip(axs[:, 0], paths):
+        x, fs = read_wav(path)
+        if fs != FS:
+            sys.exit(f"{path}: {fs} samples/s, expected {FS} (use the .wav this program saved)")
+        clf, an = make_pipeline(a)
+        tr = Track(FS, clf.fe.hop)
+        if not a.no_gate:
+            calibrate(clf, x[:int(SETTINGS["quiet_sec"] * FS)], floor_for(path, a))
+        for i in range(0, len(x) - clf.fe.hop + 1, clf.fe.hop):
+            blk = x[i:i + clf.fe.hop]
+            tr.add_signal(blk)
+            for e in clf.process(blk):
+                tr.add_event(e)
+                tr.events += [m["t"] for m in an.step(e) if m["type"] == "impulse"]
+        segs = clean_segments(clf.segments(), SETTINGS["min_dur"])
+        tr.finalize(segs)
+        draw_track(ax, tr, f"{Path(path).name}   ({len(segs)} segments, {clf.cl.k} tissues)")
+        print(f"{Path(path).name}: " + ", ".join(f"T{l + 1} {s0:.2f}-{s1:.2f}s" for l, s0, s1, d in segs))
+    axs[-1, 0].set_xlabel("time (s)")
+    fig.tight_layout()
+    png = Path(paths[0]).with_name(Path(paths[0]).stem + "_classes.png") if len(paths) == 1 else Path("classes_view.png")
+    fig.savefig(png, dpi=130)
+    print(f"saved picture: {png}")
+    plt.show()
+
+
+# ==============================================================================================================
 # MAIN: live online classification
 # ==============================================================================================================
 def parse():
@@ -1152,6 +1308,9 @@ def parse():
     p.add_argument("--no-files", action="store_true", help="do not save anything")
     p.add_argument("--udp", default=None, help="also send every event as a JSON line to IP:PORT, e.g. 127.0.0.1:9000")
     p.add_argument("--status", type=float, default=1.0, help="status line every S seconds (0 = off)")
+    p.add_argument("--plot", action="store_true", help="show a live window: waveform + a colour per tissue")
+    p.add_argument("--plot-sec", type=float, default=0.0, help="live window shows only the last S seconds (0 = all)")
+    p.add_argument("--view", nargs="+", metavar="WAV", help="show saved sessions as coloured panels, then exit")
     p.add_argument("--show-transients", action="store_true", help="also print short changes that were not confirmed")
     p.add_argument("--confirm-ms", type=float, default=S["confirm_ms"])
     p.add_argument("--sensor-floor", type=float, default=None, help=f"dBFS (default {S['sensor_floor_db']:g}, see --check)")
@@ -1164,6 +1323,38 @@ def parse():
     return p.parse_args()
 
 
+def make_pipeline(a):
+    S = SETTINGS
+    clf = OnlineTissueClassifier(fs=FS, win_ms=80.0, hop_ms=20.0, feat_mode="shape" if a.shape else "raw",
+                                 impulse_db=a.impulse_db or None, revive=True, k_ref=a.k_ref, h=a.cusum_h,
+                                 hp_hz=S["hp_hz"], mains_hz=a.mains or None, despike=S["despike"])
+    return clf, Announcer(confirm_ms=a.confirm_ms, win_ms=80.0)
+
+
+def floor_for(path, a):
+    """sensor floor: --sensor-floor, else the one saved with the recording, else SETTINGS"""
+    if a.sensor_floor is not None:
+        return a.sensor_floor
+    if path:
+        f = Path(path).with_name(Path(path).stem + "_info.json")
+        try:
+            v = json.load(open(f)).get("sensor_floor_db") if f.exists() else None
+            if v is not None:
+                return v
+        except (OSError, ValueError):
+            pass
+    return SETTINGS["sensor_floor_db"]
+
+
+def calibrate(clf, quiet, floor):
+    """gate from the quiet start -> (floor_db, gate_db, used_sensor_floor) or None when there was no signal"""
+    try:
+        return clf.calibrate_floor(quiet, sensor_floor_db=floor, margin_db=SETTINGS["gate_margin_db"])
+    except ValueError:
+        clf.set_floor(floor, SETTINGS["gate_margin_db"])
+        return None
+
+
 def main():
     a = parse()
     S = SETTINGS
@@ -1174,19 +1365,11 @@ def main():
         return
     if a.check:
         check(a.port); return
+    if a.view:
+        view_files(a.view, a); return
 
-    floor = a.sensor_floor
-    if floor is None and a.file:                                       # replay: the floor saved with the recording
-        f = Path(a.file).with_name(Path(a.file).stem + "_info.json")
-        try: floor = json.load(open(f)).get("sensor_floor_db") if f.exists() else None
-        except (OSError, ValueError): floor = None
-    if floor is None:
-        floor = S["sensor_floor_db"]
-
-    clf = OnlineTissueClassifier(fs=FS, win_ms=80.0, hop_ms=20.0, feat_mode="shape" if a.shape else "raw",
-                                 impulse_db=a.impulse_db or None, revive=True, k_ref=a.k_ref, h=a.cusum_h,
-                                 hp_hz=S["hp_hz"], mains_hz=a.mains or None, despike=S["despike"])
-    an = Announcer(confirm_ms=a.confirm_ms, win_ms=80.0)
+    floor = floor_for(a.file, a)
+    clf, an = make_pipeline(a)
     print(f"settings: gate {'OFF' if a.no_gate else 'ON'} | impulse filter {a.impulse_db or 'OFF'} dB | confirm {a.confirm_ms:g} ms"
           f" | k_ref {a.k_ref:g}, h {a.cusum_h:g} | features {'shape' if a.shape else 'raw'} | mains notch {a.mains or 'off'}")
 
@@ -1204,6 +1387,8 @@ def main():
         wav = wave.open(f"{prefix}.wav", "wb"); wav.setnchannels(1); wav.setsampwidth(2); wav.setframerate(FS)
 
     state = dict(cur=None, idle=False, n=0, worst=0.0, transients=0, floor=None)
+    tr = Track(FS, clf.fe.hop)
+    view = LiveView(Path(a.file).name if a.file else "live", a.plot_sec) if a.plot else None
     wall0 = time.monotonic()
     lvl = np.zeros(25)                                                  # 0.5 s of block RMS for the level meter
 
@@ -1215,7 +1400,9 @@ def main():
         state["worst"] = max(state["worst"], (time.perf_counter() - t0) * 1e3)
         state["n"] += len(blk)
         lvl[:-1] = lvl[1:]; lvl[-1] = float(np.sqrt(np.mean(blk ** 2)))
+        tr.add_signal(blk)
         for e in evs:
+            tr.add_event(e)
             iso = datetime.now().isoformat(timespec="milliseconds")
             for m in an.step(e):
                 tt, typ = m["t"], m["type"]
@@ -1227,6 +1414,7 @@ def main():
                     word = "START: TISSUE" if m["first"] else "TISSUE"
                     out.send(m, f"[{tt:7.2f}s] {word} {m['tissue']}   (started {m['since']:.2f}s, decided at {m['avail']:.2f}s){extra}")
                 elif typ == "impulse":
+                    tr.events.append(tt)
                     db = m.get("db")
                     out.send(m, f"[{tt:7.2f}s] ! EVENT {'+%.0f dB ' % db if db else ''}(puncture or tap) -> not a tissue by itself")
                 elif typ == "idle":
@@ -1265,16 +1453,16 @@ def main():
                 if b is None: break
                 buf.append(b)
             quiet = np.concatenate(buf) if buf else np.zeros(0)
-            try:
-                fl, gdb, used = clf.calibrate_floor(quiet, sensor_floor_db=floor, margin_db=S["gate_margin_db"])
+            res = calibrate(clf, quiet, floor)
+            if res is None:
+                print("[!] NO SIGNAL during calibration -> check the sensor wires. Gate set from the sensor floor.")
+            else:
+                fl, gdb, used = res
                 state["floor"] = clf.measured_floor_db
                 if used:
                     print(f"[!] the start was NOT quiet ({clf.measured_floor_db:.0f} dBFS, "
                           f"{clf.measured_floor_db - floor:.0f} dB above the sensor floor) -> using {floor:g} dBFS instead")
                 print(f"gate ON: floor {fl:.1f} dBFS -> below {gdb:.1f} dBFS = IDLE (not classified)", flush=True)
-            except ValueError:
-                clf.set_floor(floor, S["gate_margin_db"])
-                print("[!] NO SIGNAL during calibration -> check the sensor wires. Gate set from the sensor floor.")
             for b in buf: handle(b)                                     # these blocks are part of the session
         next_status = time.monotonic() + a.status
         while True:
@@ -1285,6 +1473,9 @@ def main():
                 continue
             if blk is None: break
             handle(blk)
+            if view is not None:
+                if not view.alive(): break                              # window closed = stop
+                view.update(tr, "IDLE" if state["idle"] else (f"TISSUE {state['cur']}" if state["cur"] else "warming up"))
             if a.status and time.monotonic() >= next_status:
                 status(); next_status = time.monotonic() + a.status
     except KeyboardInterrupt:
@@ -1313,6 +1504,11 @@ def main():
             print(f"BOOT marks: {len(src.marks)}")
             print(f"saved: {prefix}.wav, _events.csv, _segments.csv, _marks.csv, _info.json")
         out.close()
+    if view is not None and view.alive():                               # final picture = the cleaned segments
+        tr.finalize(segs)
+        name = Path(a.file).name if a.file else Path(prefix).name
+        png = f"{prefix}_classes.png" if save else (str(Path(a.file).with_name(Path(a.file).stem + "_classes.png")) if a.file else None)
+        view.final(tr, f"{name}   ({len(segs)} segments, {clf.cl.k} tissues)", png)
 
 
 if __name__ == "__main__":
