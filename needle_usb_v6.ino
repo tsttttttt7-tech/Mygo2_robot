@@ -35,7 +35,7 @@ static const uint32_t FS = 80000;                // samples per second
 static const int N = 400;                        // samples per frame = 5 ms
 static const adc_channel_t ADC_CH = ADC_CHANNEL_0;   // ADC1 channel 0 = GPIO1 on the ESP32-S3
 static const adc_atten_t ATTEN = ADC_ATTEN_DB_12;    // 0 .. ~3.1 V input range
-static const int BOOT_PIN = 0;                   // BOOT button of the SuperMini (GPIO0, LOW when pressed)
+static const int MARK_PIN = 0;                   // BOOT button of the SuperMini (GPIO0, LOW when pressed)
 
 adc_continuous_handle_t adc;
 uint8_t raw[N * SOC_ADC_DIGI_RESULT_BYTES];
@@ -118,7 +118,7 @@ void sendFrame() {
   memcpy(frame + 6, &seq, 4);
   memcpy(frame + 10, &FS, 4);
   frame[14] = 1; frame[15] = 1;
-  frame[16] = digitalRead(BOOT_PIN) == LOW ? 1 : 0;   // trig bit0 = BOOT held (MARK on the PC)
+  frame[16] = digitalRead(MARK_PIN) == LOW ? 1 : 0;   // trig bit0 = BOOT held (MARK on the PC)
   frame[17] = adcOverflows;
   memcpy(frame + 18, samples, 2 * N);
   if (streaming && Serial.availableForWrite() >= (int)sizeof(frame))   // never block the sampling
@@ -156,7 +156,7 @@ void setup() {
   Serial.begin(115200);                          // native USB: real speed is USB full-speed
   delay(300);
   Serial.print("\r\nneedle_usb v6 starting\r\n");
-  pinMode(BOOT_PIN, INPUT_PULLUP);               // after boot GPIO0 is a normal input
+  pinMode(MARK_PIN, INPUT_PULLUP);               // after boot GPIO0 is a normal input
   makeCalText();
   if (setupAdc()) xTaskCreatePinnedToCore(adcTask, "adc", 8192, NULL, 10, NULL, 1);
 }
