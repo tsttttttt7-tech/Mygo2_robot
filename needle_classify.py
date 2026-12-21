@@ -17,8 +17,16 @@ Run:
     python needle_classify.py --check             5 s test: link, rest voltage, noise floor, mains hum
     python needle_classify.py --port COM5         if it can't find the board (--ports lists them)
     python needle_classify.py --file recordings/live_X.wav      replay a saved session through the same code
-    python needle_classify.py --plot              live + a WINDOW: waveform with a colour per tissue (like the plots)
-    python needle_classify.py --view recordings/a.wav recordings/b.wav   saved sessions, one coloured panel each
+    python needle_classify.py --no-panel          console only (no window)
+    python needle_classify.py --view recordings/a.wav recordings/b.wav   saved sessions, one coloured row each
+
+The PANEL (opens by default):
+    NOW tile  : the current tissue in its colour (or IDLE / CALIBRATING / NO SIGNAL), since when
+    STATUS    : time, signal level, gate, tissues found, events, marks, lost / clipped samples
+    EVENTS    : the last tissue changes, taps / punctures, idle / active
+    LIVE      : the last 20 s of the signal, background coloured by tissue (white = IDLE)
+    SESSION   : everything since the start; after STOP it shows the final cleaned segments (saved as PNG)
+    keys      : SPACE = mark a layer crossing (like the BOOT button), Q or the STOP button = stop
     python needle_classify.py --help              every option
 
 Every run: keep the needle STILL, touching nothing, for the first 1.5 s (the noise floor is measured there).
@@ -1137,9 +1145,11 @@ class Out:
 
 
 
-
 # ==============================================================================================================
-# SCREEN: waveform (grey) with a coloured background for every tissue, white = IDLE, black triangle = event
+# PANEL: the online classification screen
+#   top    : big tile with the CURRENT tissue | live numbers | last events
+#   middle : last 20 s of the signal, coloured by tissue (white = IDLE, triangle = tap / puncture, dashed = mark)
+#   bottom : the whole session so far (when you stop: the final cleaned segments)
 # ==============================================================================================================
 COLORS = ["#7fc97f", "#fdb462", "#80b1d3", "#fb8072", "#bc80bd", "#ffed6f", "#8dd3c7", "#bebada"]   # tissue 1, 2, 3 ...
 
@@ -1152,17 +1162,20 @@ def _pyplot():
     try:
         import matplotlib.pyplot as plt
     except ImportError:
-        sys.exit("matplotlib is not installed:  pip install matplotlib")
+        sys.exit("matplotlib is not installed:  pip install matplotlib   (or run with --no-panel)")
     return plt
 
 
 class Track:
-    """What the screen needs: a 20 ms min/max envelope of the signal, the tissue of every hop (0 = none / idle)
-    and the times of the events (tap / puncture)."""
+    """What the screen needs: a 20 ms min/max envelope of the signal, the tissue of every hop (0 = none / idle),
+    event times (tap / puncture) and mark times (BOOT button / SPACE key)."""
     def __init__(self, fs=FS, hop=320):
         self.fs, self.hop = fs, hop
         self.pend, self.lo, self.hi = np.zeros(0), [], []
-        self.t, self.lab, self.gate, self.events = [], [], [], []
+        self.t, self.lab, self.gate, self.events, self.marks = [], [], [], [], []
+
+    def end(self):
+        return len(self.lo) * self.hop / self.fs
 
     def add_signal(self, x):
         self.pend = np.concatenate([self.pend, np.asarray(x, float)])
@@ -1172,29 +1185,39 @@ class Track:
             self.lo += b.min(1).tolist(); self.hi += b.max(1).tolist()
             self.pend = self.pend[k * self.hop:]
 
-    def add_event(self, e):
-        """one pipeline event per hop: live colour = the tissue the smoother holds now"""
-        g, tis = e.get("gate", "run"), e.get("tissue")
+    def add_event(self, e, cur):
+        """one pipeline event per hop.  cur = the ANNOUNCED tissue (display number) -> colours match the NOW tile"""
+        g = e.get("gate", "run")
         self.t.append(e["t"]); self.gate.append(g)
-        self.lab.append(0 if tis is None or g in ("idle", "nosignal") else tis + 1)
+        self.lab.append(0 if not cur or g in ("idle", "nosignal") else cur)
+
+    def recolor(self, since, cur):
+        """a new tissue was announced: paint it back to where it really started (not idle hops)"""
+        h = self.hop / self.fs / 2
+        i = len(self.lab) - 1
+        while i >= 0 and self.t[i] + h > since:
+            if self.gate[i] not in ("idle", "nosignal"):
+                self.lab[i] = cur
+            i -= 1
 
     def finalize(self, segs):
-        """final colours = the cleaned segments (exactly what _segments.csv says); idle hops stay white"""
+        """final colours = the cleaned segments (exactly what _segments.csv says); idle hops stay white.
+        segs: [(tissue display number, start_s, end_s, dur_s)]"""
         t, g = np.array(self.t), np.array(self.gate)
         lab = np.zeros(len(t), int)
         for l, s0, s1, d in segs:
-            lab[(t >= s0) & (t < s1)] = l + 1
+            lab[(t >= s0) & (t < s1)] = l
         lab[(g == "idle") | (g == "nosignal")] = 0
         self.lab = lab.tolist()
 
 
-def draw_track(ax, tr, title, x0=0.0, x1=None):
+def draw_track(ax, tr, title, x0=0.0, x1=None, legend=True):
     from matplotlib.patches import Patch
     from matplotlib.lines import Line2D
     ax.clear()
     lo, hi = np.array(tr.lo), np.array(tr.hi)
     te = (np.arange(len(lo)) + 0.5) * tr.hop / tr.fs
-    x1 = x1 if x1 is not None else (te[-1] if len(te) else 1.0)
+    x1 = x1 if x1 is not None else max(tr.end(), 1.0)
     sel = te >= x0
     te, lo, hi = te[sel], lo[sel], hi[sel]
     k = max(1, len(lo) // 3000)                                         # at most ~3000 columns: fast to draw
@@ -1205,65 +1228,152 @@ def draw_track(ax, tr, title, x0=0.0, x1=None):
         ax.plot(np.repeat(te, 2), np.column_stack([lo, hi]).ravel(), color="#555555", lw=0.5, zorder=2)
         lim = max(1e-4, float(np.percentile(np.maximum(-lo, hi), 99.9))) * 1.15
         ax.set_ylim(-lim, lim)
-    lab, tt, h = np.array(tr.lab, int), np.array(tr.t), tr.hop / tr.fs / 2
+    lab, tt, h = np.array(tr.lab, int), np.array(tr.t[:len(tr.lab)]), tr.hop / tr.fs / 2
     spans = {}
     if len(lab):
         edges = np.flatnonzero(np.diff(lab)) + 1
         for s0, s1 in zip(np.r_[0, edges], np.r_[edges, len(lab)]):
             if lab[s0] > 0 and tt[s1 - 1] + h >= x0:
                 spans.setdefault(int(lab[s0]), []).append((tt[s0] - h, tt[s1 - 1] - tt[s0] + 2 * h))
+    xt = ax.get_xaxis_transform()
     for L, xr in spans.items():
-        ax.broken_barh(xr, (0, 1), facecolors=tissue_color(L), alpha=0.85, zorder=1, transform=ax.get_xaxis_transform())
+        ax.broken_barh(xr, (0, 1), facecolors=tissue_color(L), alpha=0.85, zorder=1, transform=xt)
     ev = [t for t in tr.events if t >= x0]
     if ev:
-        ax.plot(ev, [0.96] * len(ev), "v", color="black", ms=4, zorder=3, transform=ax.get_xaxis_transform())
+        ax.plot(ev, [0.95] * len(ev), "v", color="black", ms=5, zorder=3, transform=xt)
+    mk = [t for t in tr.marks if t >= x0]
+    if mk:
+        ax.vlines(mk, 0, 1, colors="black", linestyles="--", lw=1.2, zorder=3, transform=xt)
     ax.set_xlim(x0, max(x1, x0 + 1.0))
-    ax.set_title(title, fontsize=10)
+    ax.set_title(title, fontsize=9, loc="left")
     ax.set_yticks([])
-    handles = [Patch(color=tissue_color(L), label=f"tissue {L}") for L in sorted(spans)]
-    if ev:
-        handles.append(Line2D([], [], marker="v", ls="", color="black", label="event (tap / puncture)"))
-    if handles:
-        ax.legend(handles=handles, loc="upper right", fontsize=8, framealpha=0.8, ncol=min(len(handles), 5))
+    if legend:
+        handles = [Patch(color=tissue_color(L), label=f"tissue {L}") for L in sorted(spans)]
+        if ev:
+            handles.append(Line2D([], [], marker="v", ls="", color="black", label="event (tap / puncture)"))
+        if mk:
+            handles.append(Line2D([], [], ls="--", color="black", label="mark"))
+        if handles:
+            ax.legend(handles=handles, loc="upper right", fontsize=8, framealpha=0.85, ncol=min(len(handles), 6))
 
 
-class LiveView:
-    """the live window: redrawn ~3 times a second, shows the whole session (or the last --plot-sec seconds)"""
-    def __init__(self, title, window_s=0.0):
-        self.plt = _pyplot()
-        self.plt.ion()
-        self.fig, self.ax = self.plt.subplots(figsize=(13, 4))
-        self.ax.set_xlabel("time (s)")
-        self.title, self.w, self.t_last = title, window_s, 0.0
-        self.fig.tight_layout()
-        self.plt.show(block=False)
+class Panel:
+    def __init__(self, title, window_s=20.0):
+        self.plt = plt = _pyplot()
+        from matplotlib.widgets import Button
+        plt.ion()
+        self.fig = fig = plt.figure(figsize=(13, 7.5))
+        try:
+            fig.canvas.manager.set_window_title(f"needle - online classification - {title}")
+        except Exception:
+            pass
+        gs = fig.add_gridspec(3, 3, height_ratios=[1.0, 2.4, 1.1], width_ratios=[1.1, 1.0, 1.6],
+                              hspace=0.42, wspace=0.06, left=0.03, right=0.985, top=0.95, bottom=0.08)
+        self.ax_now, self.ax_info, self.ax_log = (fig.add_subplot(gs[0, i]) for i in range(3))
+        self.ax_live, self.ax_all = fig.add_subplot(gs[1, :]), fig.add_subplot(gs[2, :])
+        self.title, self.w = title, window_s
+        self.stop_req, self.mark_req, self.t_fast, self.t_slow = False, 0, 0.0, 0.0
+        bax = fig.add_axes([0.905, 0.008, 0.08, 0.042])
+        self.btn = Button(bax, "STOP", color="#f4c7c3", hovercolor="#ea9a93")
+        self.btn.on_clicked(lambda e: self._stop())
+        fig.canvas.mpl_connect("key_press_event", self._key)
+        fig.canvas.mpl_connect("close_event", lambda e: self._stop())
+        fig.text(0.03, 0.018, "SPACE = mark a layer crossing      Q or STOP = stop", fontsize=9, color="#555")
+        plt.show(block=False)
+
+    def _stop(self):
+        self.stop_req = True
+
+    def _key(self, e):
+        if e.key in ("q", "escape"):
+            self.stop_req = True
+        elif e.key == " ":
+            self.mark_req += 1
 
     def alive(self):
         return self.plt.fignum_exists(self.fig.number)
 
-    def update(self, tr, now_text, force=False):
-        if not force and time.monotonic() - self.t_last < 0.3:
-            return
-        end = len(tr.lo) * tr.hop / tr.fs
-        x0 = max(0.0, end - self.w) if self.w else 0.0
-        draw_track(self.ax, tr, f"{self.title}        NOW: {now_text}", x0, max(end, x0 + 1.0))
-        self.ax.set_xlabel("time (s)")
-        self.fig.canvas.draw_idle(); self.fig.canvas.flush_events()
-        self.t_last = time.monotonic()
+    def poll(self):
+        """keep the window responsive (buttons, keys) between redraws"""
+        if self.alive():
+            self.fig.canvas.flush_events()
 
-    def final(self, tr, title, png):
-        draw_track(self.ax, tr, title)
-        self.ax.set_xlabel("time (s)")
-        self.fig.tight_layout()
+    @staticmethod
+    def _box(ax, title=None, color="white"):
+        ax.clear(); ax.set_xticks([]); ax.set_yticks([]); ax.set_facecolor(color)
+        if title:
+            ax.set_title(title, fontsize=9, loc="left")
+
+    def _tile(self, st):
+        ph, cur, t = st["phase"], st["cur"], st["t"]
+        if ph == "cal":
+            big, sub, col = "CALIBRATING", f"keep the needle STILL, touching nothing ({st['cal_left']:.1f} s)", "#fff3b0"
+        elif ph == "stopped":
+            big, sub, col = "STOPPED", f"{st['n_seg']} segments, {st['tissues']} tissues found", "#eeeeee"
+        elif st["nosignal"]:
+            big, sub, col = "NO SIGNAL", "check the amp wires (3V3, GND, OUT -> GPIO1)", "#d9d9d9"
+        elif st["idle"]:
+            big, sub, col = "IDLE", "needle still / in air" + (f"  (last: tissue {cur})" if cur else ""), "white"
+        elif not cur:
+            big, sub, col = "WARMING UP", "learning the first tissue ...", "#eeeeee"
+        else:
+            big, sub, col = f"TISSUE {cur}", f"since {st['since']:.2f} s   ({t - st['since']:.1f} s)", tissue_color(cur)
+        ax = self.ax_now
+        self._box(ax, "NOW", col)
+        ax.text(0.5, 0.58, big, ha="center", va="center", fontsize=28, fontweight="bold", transform=ax.transAxes)
+        ax.text(0.5, 0.17, sub, ha="center", va="center", fontsize=9.5, color="#222", transform=ax.transAxes)
+
+    def _info(self, st):
+        lv = st["level_db"]
+        bar = "#" * int(np.clip((lv + 80) / 4, 0, 20))
+        lines = [f"time      {st['t']:8.1f} s",
+                 f"level     {lv:8.1f} dBFS  {bar}",
+                 "gate      " + (f"{st['gate_db']:8.1f} dBFS  (floor {st['floor_db']:.1f})" if st["gate_db"] is not None else "     off / not yet"),
+                 f"tissues   {st['tissues']:8d}",
+                 f"events    {st['events']:8d}     marks {st['marks']}",
+                 f"lost {st['lost']}   dropped {st['dropped']}   clip {st['clip']}" + ("  <- lower the gain!" if st["clip"] else ""),
+                 f"lag       {st['lag'] * 1e3:8.0f} ms"]
+        self._box(self.ax_info, "STATUS")
+        self.ax_info.text(0.03, 0.92, "\n".join(lines), va="top", ha="left", family="monospace", fontsize=8.5,
+                          transform=self.ax_info.transAxes)
+
+    def _log(self, st):
+        self._box(self.ax_log, "EVENTS")
+        self.ax_log.text(0.02, 0.93, "\n".join(list(st["log"])[-7:]) or "-", va="top", ha="left", family="monospace",
+                         fontsize=7.5, transform=self.ax_log.transAxes)
+
+    def update(self, tr, st, force=False):
+        now = time.monotonic()
+        if not self.alive() or (not force and now - self.t_fast < 0.25):     # ~4 redraws per second
+            return
+        self.t_fast = now
+        self._tile(st); self._info(st); self._log(st)
+        end = tr.end()
+        x0 = max(0.0, end - self.w)
+        draw_track(self.ax_live, tr, f"LIVE  -  last {self.w:g} s", x0, x0 + self.w)
+        if force or now - self.t_slow > 1.0:                                   # whole session: once a second
+            self.t_slow = now
+            draw_track(self.ax_all, tr, f"WHOLE SESSION  -  {self.title}", 0.0, max(end, 1.0), legend=False)
+            self.ax_all.set_xlabel("time (s)", fontsize=8)
+        self.fig.canvas.draw_idle(); self.fig.canvas.flush_events()
+
+    def final(self, tr, st, png):
+        """after stop: both plots show the cleaned segments; picture saved; window stays until you close it"""
+        self.w = max(tr.end(), 1.0)
+        st["phase"] = "stopped"
+        self.t_fast = 0.0
+        self.update(tr, st, force=True)
+        self.ax_live.set_title("RESULT  -  cleaned segments (same as _segments.csv)", fontsize=9, loc="left")
         if png:
-            self.fig.savefig(png, dpi=130)
+            self.fig.savefig(png, dpi=120)
             print(f"saved picture: {png}")
-        print("close the window to finish.")
-        self.plt.ioff(); self.plt.show()
+        if self.alive():
+            print("close the window to finish.")
+            self.plt.ioff(); self.plt.show()
 
 
 def view_files(paths, a):
-    """--view: classify saved sessions (same code, as fast as possible) and stack them like the plots"""
+    """--view: classify saved sessions (same code, as fast as possible) and stack them, one panel each"""
     plt = _pyplot()
     fig, axs = plt.subplots(len(paths), 1, figsize=(13, 2.6 * len(paths)), squeeze=False)
     for ax, path in zip(axs[:, 0], paths):
@@ -1272,18 +1382,23 @@ def view_files(paths, a):
             sys.exit(f"{path}: {fs} samples/s, expected {FS} (use the .wav this program saved)")
         clf, an = make_pipeline(a)
         tr = Track(FS, clf.fe.hop)
+        mk = Path(path).with_name(Path(path).stem + "_marks.csv")
+        if mk.exists():
+            with open(mk) as fh:
+                tr.marks = [float(r["t_s"]) for r in csv.DictReader(fh)]
         if not a.no_gate:
             calibrate(clf, x[:int(SETTINGS["quiet_sec"] * FS)], floor_for(path, a))
         for i in range(0, len(x) - clf.fe.hop + 1, clf.fe.hop):
             blk = x[i:i + clf.fe.hop]
             tr.add_signal(blk)
             for e in clf.process(blk):
-                tr.add_event(e)
+                tr.add_event(e, 0)
                 tr.events += [m["t"] for m in an.step(e) if m["type"] == "impulse"]
-        segs = clean_segments(clf.segments(), SETTINGS["min_dur"])
+        name = Namer()
+        segs = [(name(l), s0, s1, d) for l, s0, s1, d in clean_segments(clf.segments(), SETTINGS["min_dur"])]
         tr.finalize(segs)
-        draw_track(ax, tr, f"{Path(path).name}   ({len(segs)} segments, {clf.cl.k} tissues)")
-        print(f"{Path(path).name}: " + ", ".join(f"T{l + 1} {s0:.2f}-{s1:.2f}s" for l, s0, s1, d in segs))
+        draw_track(ax, tr, f"{Path(path).name}   ({len(segs)} segments, {len(name.m)} tissues)")
+        print(f"{Path(path).name}: " + ", ".join(f"T{l} {s0:.2f}-{s1:.2f}s" for l, s0, s1, d in segs))
     axs[-1, 0].set_xlabel("time (s)")
     fig.tight_layout()
     png = Path(paths[0]).with_name(Path(paths[0]).stem + "_classes.png") if len(paths) == 1 else Path("classes_view.png")
@@ -1293,7 +1408,7 @@ def view_files(paths, a):
 
 
 # ==============================================================================================================
-# MAIN: live online classification
+# MAIN: online classification (panel + console + files)
 # ==============================================================================================================
 def parse():
     S = SETTINGS
@@ -1302,15 +1417,17 @@ def parse():
     p.add_argument("--ports", action="store_true", help="list serial ports and exit")
     p.add_argument("--check", action="store_true", help="5 s link / sensor test, then exit")
     p.add_argument("--file", default=None, help="replay a saved .wav through the same code instead of the board")
-    p.add_argument("--speed", type=float, default=0.0, help="replay: 1 = real time, 0 = as fast as possible")
+    p.add_argument("--speed", type=float, default=None,
+                   help="replay: 1 = real time (default with the panel), 0 = as fast as possible (default without)")
+    p.add_argument("--view", nargs="+", metavar="WAV", help="show saved sessions as coloured panels, then exit")
+    p.add_argument("--no-panel", action="store_true", help="console only, no window")
+    p.add_argument("--panel-sec", type=float, default=20.0, help="the LIVE plot shows the last S seconds")
     p.add_argument("--duration", type=float, default=None, help="stop by itself after S seconds")
     p.add_argument("--out", default=None, help="file prefix (default recordings/live_YYYYmmdd_HHMMSS)")
     p.add_argument("--no-files", action="store_true", help="do not save anything")
     p.add_argument("--udp", default=None, help="also send every event as a JSON line to IP:PORT, e.g. 127.0.0.1:9000")
-    p.add_argument("--status", type=float, default=1.0, help="status line every S seconds (0 = off)")
-    p.add_argument("--plot", action="store_true", help="show a live window: waveform + a colour per tissue")
-    p.add_argument("--plot-sec", type=float, default=0.0, help="live window shows only the last S seconds (0 = all)")
-    p.add_argument("--view", nargs="+", metavar="WAV", help="show saved sessions as coloured panels, then exit")
+    p.add_argument("--status", type=float, default=None,
+                   help="console status line every S seconds (default: 1 without the panel, off with it)")
     p.add_argument("--show-transients", action="store_true", help="also print short changes that were not confirmed")
     p.add_argument("--confirm-ms", type=float, default=S["confirm_ms"])
     p.add_argument("--sensor-floor", type=float, default=None, help=f"dBFS (default {S['sensor_floor_db']:g}, see --check)")
@@ -1321,6 +1438,17 @@ def parse():
     p.add_argument("--shape", action="store_true", default=S["shape"], help="loudness-free features")
     p.add_argument("--mains", type=float, default=S["mains_hz"], help="mains notch Hz (0 = off)")
     return p.parse_args()
+
+
+class Namer:
+    """internal cluster id -> tissue number 1, 2, 3 ... in the order the tissues appear (no gaps)"""
+    def __init__(self):
+        self.m = {}
+
+    def __call__(self, cid):
+        if cid not in self.m:
+            self.m[cid] = len(self.m) + 1
+        return self.m[cid]
 
 
 def make_pipeline(a):
@@ -1356,6 +1484,7 @@ def calibrate(clf, quiet, floor):
 
 
 def main():
+    import collections
     a = parse()
     S = SETTINGS
     if a.ports:
@@ -1368,12 +1497,17 @@ def main():
     if a.view:
         view_files(a.view, a); return
 
+    use_panel = not a.no_panel
+    if a.status is None:
+        a.status = 0.0 if use_panel else 1.0
+    if a.speed is None:
+        a.speed = 1.0 if use_panel else 0.0
     floor = floor_for(a.file, a)
     clf, an = make_pipeline(a)
     print(f"settings: gate {'OFF' if a.no_gate else 'ON'} | impulse filter {a.impulse_db or 'OFF'} dB | confirm {a.confirm_ms:g} ms"
           f" | k_ref {a.k_ref:g}, h {a.cusum_h:g} | features {'shape' if a.shape else 'raw'} | mains notch {a.mains or 'off'}")
 
-    q = queue.Queue(maxsize=1000)                                      # ~5 s of frames
+    q = queue.Queue(maxsize=2000)                                      # ~10 s of frames
     src = FileSource(q, a.file, clf.fe.hop, a.speed) if a.file else open_board(q, a.port)
     save = not a.no_files and not a.file                                # a replay does not save a second copy
     if a.out:
@@ -1386,129 +1520,180 @@ def main():
     if save:
         wav = wave.open(f"{prefix}.wav", "wb"); wav.setnchannels(1); wav.setsampwidth(2); wav.setframerate(FS)
 
-    state = dict(cur=None, idle=False, n=0, worst=0.0, transients=0, floor=None)
     tr = Track(FS, clf.fe.hop)
-    view = LiveView(Path(a.file).name if a.file else "live", a.plot_sec) if a.plot else None
-    wall0 = time.monotonic()
+    name = Namer()
+    key_marks = []                                                      # SPACE presses in the panel
+    st = dict(phase="run" if a.no_gate else "cal", cur=None, since=0.0, idle=False, nosignal=False, t=0.0,
+              level_db=-120.0, floor_db=None, gate_db=None, tissues=0, events=0, marks=0, lost=0, dropped=0,
+              clip=0, lag=0.0, cal_left=S["quiet_sec"], n_seg=0, log=collections.deque(maxlen=50),
+              n=0, worst=0.0, transients=0, measured=None)
     lvl = np.zeros(25)                                                  # 0.5 s of block RMS for the level meter
+    title = Path(a.file).name if a.file else Path(prefix).name
+    panel = Panel(title, a.panel_sec) if use_panel else None
+    wall0 = time.monotonic()
+
+    def say(m, text):
+        out.send(m, text)
+        st["log"].append(text)
 
     def handle(blk):
         if wav is not None:
             wav.writeframes((np.clip(blk, -1, 1) * 32767).astype("<i2").tobytes())
         t0 = time.perf_counter()
         evs = clf.process(blk)
-        state["worst"] = max(state["worst"], (time.perf_counter() - t0) * 1e3)
-        state["n"] += len(blk)
+        st["worst"] = max(st["worst"], (time.perf_counter() - t0) * 1e3)
+        st["n"] += len(blk)
         lvl[:-1] = lvl[1:]; lvl[-1] = float(np.sqrt(np.mean(blk ** 2)))
         tr.add_signal(blk)
         for e in evs:
-            tr.add_event(e)
+            st["nosignal"] = e.get("gate") == "nosignal"
             iso = datetime.now().isoformat(timespec="milliseconds")
             for m in an.step(e):
                 tt, typ = m["t"], m["type"]
                 m["wall"] = iso
                 m.setdefault("avail", tt)
                 if typ == "switch":
-                    state["cur"] = m["tissue"]
+                    m["tissue"] = name(m["tissue"] - 1)                     # 1, 2, 3 ... in order of appearance
+                    st["cur"], st["since"] = m["tissue"], m["since"]
+                    tr.recolor(m["since"], m["tissue"])
                     extra = "  [after a puncture/transient]" if m["punct"] else ""
                     word = "START: TISSUE" if m["first"] else "TISSUE"
-                    out.send(m, f"[{tt:7.2f}s] {word} {m['tissue']}   (started {m['since']:.2f}s, decided at {m['avail']:.2f}s){extra}")
+                    say(m, f"[{tt:7.2f}s] {word} {m['tissue']}   (started {m['since']:.2f}s, decided at {m['avail']:.2f}s){extra}")
                 elif typ == "impulse":
                     tr.events.append(tt)
                     db = m.get("db")
-                    out.send(m, f"[{tt:7.2f}s] ! EVENT {'+%.0f dB ' % db if db else ''}(puncture or tap) -> not a tissue by itself")
+                    say(m, f"[{tt:7.2f}s] ! EVENT {'+%.0f dB ' % db if db else ''}(puncture or tap)")
                 elif typ == "idle":
-                    state["idle"] = True
-                    out.send(m, f"[{tt:7.2f}s] IDLE   (no needle vibration: needle still / in air)")
+                    st["idle"] = True
+                    say(m, f"[{tt:7.2f}s] IDLE   (needle still / in air)")
                 elif typ == "active":
-                    state["idle"] = False
-                    out.send(m, f"[{tt:7.2f}s] ACTIVE (needle vibration again)")
+                    st["idle"] = False
+                    say(m, f"[{tt:7.2f}s] ACTIVE (needle vibration again)")
                 elif typ == "nosignal":
-                    out.send(m, f"[{tt:7.2f}s] NO SIGNAL: the sensor is flat -> check the amp (3V3, GND, OUT -> GPIO1) and the piezo")
+                    say(m, f"[{tt:7.2f}s] NO SIGNAL: sensor is flat -> check the amp (3V3, GND, OUT -> GPIO1) and the piezo")
                 elif typ == "signal":
-                    out.send(m, f"[{tt:7.2f}s] signal is back")
-            if a.show_transients and an.n_transients != state["transients"]:
+                    say(m, f"[{tt:7.2f}s] signal is back")
+            tr.add_event(e, st["cur"])
+            if a.show_transients and an.n_transients != st["transients"]:
                 print(f"[{e['t']:7.2f}s] (short change not confirmed, ignored)", flush=True)
-            state["transients"] = an.n_transients
+            st["transients"] = an.n_transients
 
-    def status():
-        t = state["n"] / FS
-        lag = max(0.0, time.monotonic() - wall0 - t) if not a.file else 0.0  # growing = the PC is not keeping up
-        db = 20 * np.log10(max(float(np.sqrt(np.mean(lvl ** 2))), 1e-9))
-        now = "IDLE" if state["idle"] else ("tissue " + str(state["cur"]) if state["cur"] else "warming up")
-        print(f"[{t:7.2f}s] now: {now} | level {db:6.1f} dBFS | lag {lag*1e3:5.0f} ms | worst hop {state['worst']:.2f} ms"
-              f" | lost {src.overflows} | dropped {src.dropped} | clip {src.clip} | events {an.n_impulses}", flush=True)
-        state["worst"] = 0.0
+    def finish_calibration(buf):
+        quiet = np.concatenate(buf) if buf else np.zeros(0)
+        res = calibrate(clf, quiet, floor)
+        if res is None:
+            st["gate_db"] = floor + S["gate_margin_db"]; st["floor_db"] = floor
+            st["log"].append("[!] NO SIGNAL during calibration -> check the sensor wires")
+            print("[!] NO SIGNAL during calibration -> check the sensor wires. Gate set from the sensor floor.")
+        else:
+            fl, gdb, used = res
+            st["measured"], st["floor_db"], st["gate_db"] = clf.measured_floor_db, fl, gdb
+            if used:
+                msg = (f"[!] the start was NOT quiet ({clf.measured_floor_db:.0f} dBFS, "
+                       f"{clf.measured_floor_db - floor:.0f} dB above the sensor floor) -> using {floor:g} dBFS")
+                print(msg); st["log"].append(msg)
+            print(f"gate ON: floor {fl:.1f} dBFS -> below {gdb:.1f} dBFS = IDLE (not classified)", flush=True)
+            st["log"].append(f"gate ON: floor {fl:.1f} dBFS, IDLE below {gdb:.1f} dBFS")
+        st["phase"], st["n"] = "run", 0                                # handle() counts these samples again
+        for b in buf:
+            handle(b)                                                   # these blocks are part of the session
+
+    def refresh():
+        st["t"] = st["n"] / FS
+        st["lag"] = max(0.0, time.monotonic() - wall0 - st["t"]) if not a.file else 0.0
+        st["level_db"] = 20 * np.log10(max(float(np.sqrt(np.mean(lvl ** 2))), 1e-9))
+        st["tissues"], st["events"], st["marks"] = len(name.m), an.n_impulses, len(tr.marks)
+        st["lost"], st["dropped"], st["clip"] = src.overflows, src.dropped, src.clip
+        tr.marks = sorted(list(src.marks) + key_marks)
+
+    def status_line():
+        now = ("CALIBRATING" if st["phase"] == "cal" else "IDLE" if st["idle"] else
+               f"tissue {st['cur']}" if st["cur"] else "warming up")
+        print(f"[{st['t']:7.2f}s] now: {now} | level {st['level_db']:6.1f} dBFS | lag {st['lag']*1e3:5.0f} ms"
+              f" | worst hop {st['worst']:.2f} ms | lost {st['lost']} | dropped {st['dropped']} | clip {st['clip']}"
+              f" | events {st['events']}", flush=True)
+        st["worst"] = 0.0
 
     src.start()
-    print("listening ... (Ctrl+C to stop)")
+    print("running ... " + ("(Q / STOP button / Ctrl+C to stop)" if panel else "(Ctrl+C to stop)"))
+    if st["phase"] == "cal":
+        print(f"measuring the noise floor: keep the needle STILL and touching nothing for {S['quiet_sec']:g} s ...", flush=True)
+    cal_buf, need, eof = [], int(S["quiet_sec"] * FS), False
+    next_status = time.monotonic() + (a.status or 0)
     try:
-        if a.no_gate:
-            print("activity gate is OFF")
-        else:
-            print(f"measuring the noise floor: keep the needle STILL and touching nothing for {S['quiet_sec']:g} s ...", flush=True)
-            need, buf = int(S["quiet_sec"] * FS), []
-            while sum(len(b) for b in buf) < need:
-                b = q.get()
-                if b is None: break
-                buf.append(b)
-            quiet = np.concatenate(buf) if buf else np.zeros(0)
-            res = calibrate(clf, quiet, floor)
-            if res is None:
-                print("[!] NO SIGNAL during calibration -> check the sensor wires. Gate set from the sensor floor.")
+        while not eof:
+            t_end = time.monotonic() + 0.05                             # work on the stream ~50 ms, then the screen
+            while time.monotonic() < t_end:
+                try:
+                    blk = q.get(timeout=0.02 if panel else 0.5)
+                except queue.Empty:
+                    break
+                if blk is None:
+                    eof = True; break
+                if st["phase"] == "cal":
+                    cal_buf.append(blk)
+                    got = sum(len(b) for b in cal_buf)
+                    st["cal_left"], st["n"] = max(0.0, (need - got) / FS), got
+                    if got >= need:
+                        finish_calibration(cal_buf); cal_buf = []
+                else:
+                    handle(blk)
+            if eof and st["phase"] == "cal":
+                finish_calibration(cal_buf)                             # file shorter than the quiet part
+            if a.duration and st["n"] / FS >= a.duration:
+                break
+            if panel is not None:
+                while panel.mark_req:                                   # SPACE = mark at the current stream time
+                    panel.mark_req -= 1
+                    key_marks.append(st["n"] / FS)
+                    st["log"].append(f"[{st['n'] / FS:7.2f}s] MARK (SPACE)")
+                    print(f"[{st['n'] / FS:7.2f}s] MARK (SPACE)", flush=True)
+                refresh()
+                panel.update(tr, st)
+                panel.poll()
+                if panel.stop_req or not panel.alive():
+                    break
             else:
-                fl, gdb, used = res
-                state["floor"] = clf.measured_floor_db
-                if used:
-                    print(f"[!] the start was NOT quiet ({clf.measured_floor_db:.0f} dBFS, "
-                          f"{clf.measured_floor_db - floor:.0f} dB above the sensor floor) -> using {floor:g} dBFS instead")
-                print(f"gate ON: floor {fl:.1f} dBFS -> below {gdb:.1f} dBFS = IDLE (not classified)", flush=True)
-            for b in buf: handle(b)                                     # these blocks are part of the session
-        next_status = time.monotonic() + a.status
-        while True:
-            if a.duration and state["n"] / FS >= a.duration: break
-            try:
-                blk = q.get(timeout=0.5)
-            except queue.Empty:
-                continue
-            if blk is None: break
-            handle(blk)
-            if view is not None:
-                if not view.alive(): break                              # window closed = stop
-                view.update(tr, "IDLE" if state["idle"] else (f"TISSUE {state['cur']}" if state["cur"] else "warming up"))
+                refresh()
             if a.status and time.monotonic() >= next_status:
-                status(); next_status = time.monotonic() + a.status
+                status_line(); next_status = time.monotonic() + a.status
     except KeyboardInterrupt:
         pass
     finally:
         src.stop()
         if wav is not None: wav.close()
-        segs = clean_segments(clf.segments(), S["min_dur"])
-        print(f"\nstopped after {state['n']/FS:.1f} s. tissues found: {clf.cl.k} | lost frames {src.overflows} | "
+        refresh()
+        segs = [(name(l), s0, s1, d) for l, s0, s1, d in clean_segments(clf.segments(), S["min_dur"])]
+        st["n_seg"], st["tissues"] = len(segs), len(name.m)
+        print(f"\nstopped after {st['n']/FS:.1f} s. tissues found: {len(name.m)} | lost frames {src.overflows} | "
               f"dropped {src.dropped} | samples at the ADC limits {src.clip}"
               + ("  <- lower the amplifier gain" if src.clip else ""))
         for n, (l, s0, s1, d) in enumerate(segs, 1):
-            print(f"  seg {n}: tissue {l+1}  {s0:.3f}s -> {s1:.3f}s  ({d:.3f}s)")
+            print(f"  seg {n}: tissue {l}  {s0:.3f}s -> {s1:.3f}s  ({d:.3f}s)")
         if save:
             with open(f"{prefix}_segments.csv", "w", newline="") as fh:
                 w = csv.writer(fh); w.writerow(["segment", "tissue", "start_s", "end_s", "duration_s"])
-                for n, (l, s0, s1, d) in enumerate(segs, 1): w.writerow([n, l + 1, f"{s0:.3f}", f"{s1:.3f}", f"{d:.3f}"])
+                for n, (l, s0, s1, d) in enumerate(segs, 1): w.writerow([n, l, f"{s0:.3f}", f"{s1:.3f}", f"{d:.3f}"])
             with open(f"{prefix}_marks.csv", "w", newline="") as fh:
-                w = csv.writer(fh); w.writerow(["mark", "t_s"])
-                for n, t in enumerate(src.marks, 1): w.writerow([n, f"{t:.3f}"])
+                w = csv.writer(fh); w.writerow(["mark", "t_s", "source"])
+                allm = sorted([(t, "BOOT") for t in src.marks] + [(t, "SPACE") for t in key_marks])
+                for n, (t, how) in enumerate(allm, 1): w.writerow([n, f"{t:.3f}", how])
             with open(f"{prefix}_info.json", "w") as fh:
                 json.dump(dict(fs=FS, board_fs=getattr(src, "fs_in", None), port=getattr(src, "port", None),
-                               sensor_floor_db=floor, measured_floor_db=state["floor"], lost_frames=src.overflows,
-                               dropped=src.dropped, clip_samples=src.clip, marks=len(src.marks),
+                               sensor_floor_db=floor, measured_floor_db=st["measured"], lost_frames=src.overflows,
+                               dropped=src.dropped, clip_samples=src.clip, marks=len(tr.marks),
                                cal_mV=None if getattr(src, "cal", None) is None else src.cal.tolist()), fh, indent=1)
-            print(f"BOOT marks: {len(src.marks)}")
+            print(f"marks: {len(tr.marks)}")
             print(f"saved: {prefix}.wav, _events.csv, _segments.csv, _marks.csv, _info.json")
         out.close()
-    if view is not None and view.alive():                               # final picture = the cleaned segments
+    if panel is not None:                                               # final screen = the cleaned segments
         tr.finalize(segs)
-        name = Path(a.file).name if a.file else Path(prefix).name
-        png = f"{prefix}_classes.png" if save else (str(Path(a.file).with_name(Path(a.file).stem + "_classes.png")) if a.file else None)
-        view.final(tr, f"{name}   ({len(segs)} segments, {clf.cl.k} tissues)", png)
+        png = f"{prefix}_classes.png" if save else (str(Path(a.file).with_name(Path(a.file).stem + "_classes.png"))
+                                                     if a.file else None)
+        try:
+            panel.final(tr, st, png)
+        except Exception as e:                                          # window already closed etc.
+            print(f"(final picture not shown: {e})")
 
 
 if __name__ == "__main__":
