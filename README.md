@@ -21,3 +21,9 @@ Test: 20 synthetic scratching files (`make_scratch.py`, k chosen automatically):
 - AIR stays strict (`WOBBLE_DB`). Touched tissues get `TEXTURE_WOBBLE_DB = 1.25`.
 - On the 20 scratching files: crossings found 30/30, false changes 61 → 26. The 3 real recordings give the same result as before.
 - Trade-off on the synthetic "3 similar tissues" test: found 79 % → 61 %. Set `TEXTURE_WOBBLE_DB = 1.0` for the old behaviour.
+
+## needle_listen.py: hear the needle live
+Plays the piezo from the board (needle_usb_v6.ino) on your speakers or headphones. Nothing else runs: no classifier, no window.
+
+    pip install pyserial numpy scipy sounddevice
+    python needle_listen.py --hum 50 --gain 20       # add --save to also record a wav
