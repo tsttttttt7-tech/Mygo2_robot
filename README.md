@@ -1,3 +1,32 @@
+# Needle tissue classifier
+
+**Use `needle_live.py`** (one file) with the firmware `needle_usb_v6.ino`.
+
+    pip install numpy scipy matplotlib pyserial
+    python needle_live.py            # live from the board
+    python needle_live.py --demo     # try the screen without the board
+
+1. Hold the needle still in the air for 1 s.
+2. Press **1** and scratch the first material until the bar is full (6 s of contact). Press **2** for the second, and so on.
+3. Scratch anything: the big tile names it. The teaching is saved in `needle_tissues.npz` for next time.
+
+With nothing taught it runs in AUTO mode and finds tissues by itself (less accurate).
+Every session is saved in `recordings/`: raw 80 kHz wav, segments csv, picture.
+
+Simulated test (`python tests/test_needle_live.py`; random materials not used for tuning, NOT real recordings):
+
+| mode | materials | correct | decision time |
+|---|---|---|---|
+| taught | clearly different (6 dB) | 99.8 % | 0.12 s |
+| taught | similar (4 dB) | 98 % | 0.15 s |
+| taught | almost the same (2.5 dB) | 92 % | 0.21 s |
+| auto | clearly different (6 dB) | 96 % | - |
+| auto | similar (4 dB) | 79 % | - |
+
+`needle_classify.py`, `live/live_v1.2.py` (also needs `test_v3.py` in the same folder) and `offline/` are the older programs.
+
+---
+
 # Mygo2_robot
 ## Fixes for "scratching paper then leather fails" (v1.2)
 
