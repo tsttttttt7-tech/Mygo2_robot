@@ -4,7 +4,7 @@ Streams the piezo from the ESP32-S3 SuperMini (needle_usb_v6.ino, NDL1 frames, 8
 speakers or headphones.  Nothing else: no classifier, no window.
 
     pip install pyserial numpy scipy sounddevice
-    python needle_listen.py                    # find the board, play it
+    python needle_listen.py                    # find the board, play it (settings at the top of this file)
     python needle_listen.py --gain 30          # louder (+30 dB)
     python needle_listen.py --save             # also record to recordings/listen_*.wav
     python needle_listen.py --hum 50           # remove 50 Hz mains hum (use 60 in the Americas)
@@ -20,6 +20,15 @@ from pathlib import Path
 
 import numpy as np
 from scipy.signal import butter, firwin, iirnotch, lfilter, sosfilt, sosfilt_zi, tf2sos
+
+# ===================== SETTINGS (edit here, then just press Run) =====================
+GAIN_DB   = 20.0      # volume in dB, 0 ... 60
+HUM_HZ    = 50        # mains hum to remove: 50, 60, or None
+RATE      = 40000     # output rate: 16000 / 20000 / 40000
+SAVE_WAV  = False     # True = also save recordings/listen_<time>.wav
+LATENCY_S = 0.15      # audio buffer; raise to 0.3 if it crackles
+PORT      = None      # None = find the SuperMini automatically, or e.g. "COM5"
+# =====================================================================================
 
 USB_VID = 0x303A                                   # Espressif native USB
 HDR = struct.Struct("<4sIIBBBB")                   # 'NDL1', seq, fs, fmt, nch, trig, adc-overflow
@@ -163,17 +172,40 @@ class Chain:
         return y
 
 
+def number(name, text, default, lo, hi, cast=float):
+    """forgiving number: '20', '20dB', ' 20 ' -> 20.  Anything else or out of range -> default + a warning."""
+    if text is None:
+        return default
+    t = str(text).strip().lower().replace("db", "").replace("hz", "").strip()
+    try:
+        v = cast(float(t))
+        if lo <= v <= hi:
+            return v
+    except ValueError:
+        pass
+    print(f"   ! {name} = {text!r} is not valid (use a number from {lo} to {hi}) -> using {default}")
+    return default
+
+
 def main():
     ap = argparse.ArgumentParser(description="Hear the needle piezo live.")
     ap.add_argument("--port")
-    ap.add_argument("--gain", type=float, default=20.0, help="volume in dB (default 20)")
-    ap.add_argument("--rate", type=int, default=40000, help="output rate: 16000 / 20000 / 40000 (default 40000)")
-    ap.add_argument("--hum", type=float, default=None, help="notch mains hum: 50 or 60")
+    ap.add_argument("--gain", help="volume in dB, 0..60 (default from SETTINGS)")
+    ap.add_argument("--rate", help="output rate: 16000 / 20000 / 40000")
+    ap.add_argument("--hum", help="notch mains hum: 50 or 60 (0 = off)")
     ap.add_argument("--save", action="store_true", help="also save recordings/listen_<time>.wav (no gain)")
-    ap.add_argument("--latency", type=float, default=0.15, help="audio buffer in s (more = fewer drop-outs)")
+    ap.add_argument("--latency", help="audio buffer in s (more = fewer drop-outs)")
     ap.add_argument("--out", type=int, default=None, help="sound output device number (see --devices)")
     ap.add_argument("--devices", action="store_true", help="list sound devices and exit")
-    a = ap.parse_args()
+    a, extra = ap.parse_known_args()
+    if extra:
+        print(f"   ! ignoring unknown extra words: {' '.join(extra)}")
+    a.gain = number("--gain", a.gain, GAIN_DB, -20, 60)
+    a.rate = number("--rate", a.rate, RATE, 8000, 80000, int)
+    a.hum = number("--hum", a.hum, HUM_HZ or 0, 0, 70) or None
+    a.latency = number("--latency", a.latency, LATENCY_S, 0.02, 2.0)
+    a.save = a.save or SAVE_WAV
+    a.port = a.port or PORT
 
     try:
         import sounddevice as sd
