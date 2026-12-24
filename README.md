@@ -13,6 +13,8 @@ Neither has been tried with the real board yet. How to start 8hours VA: see `8ho
 
 ## needle_live.py
 
+![Pipeline of needle_live.py](docs/needle_live_pipeline.png)
+
 pip install numpy scipy matplotlib pyserial
     python needle_live.py            # live from the board
     python needle_live.py --demo     # try the screen without the board
