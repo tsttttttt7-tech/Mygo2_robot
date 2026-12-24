@@ -136,6 +136,8 @@ in another terminal.
 
 ### The way of the signal
 
+![Pipeline](docs/pipeline.png)
+
 ```
 needle (USB) ──> usb_needle.py ──┐
                  hum_filter.py   │                    ┌─> audio_io.py         what you hear
