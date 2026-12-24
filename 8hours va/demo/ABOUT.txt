@@ -1,0 +1,20 @@
+needle_demo.wav - a short session to try VA without the needle
+
+15 seconds, 8 insertions by hand:
+zucchini, chicken, zucchini, zucchini, zucchini, chicken, chicken, chicken
+
+    python main.py demo/needle_demo.wav
+
+What you should see: at first everything is Tissue 1. After the second chicken
+insertion (at about 11 s) VA is sure that there are two tissues, and the first
+chicken insertion is repainted. From then on both are named right at once.
+
+(The session was picked because the result is clear; see "How good is it?" in
+README.md for the measured numbers.)
+
+Source:  VibroNav data sets "December25_ZucchiniChicken" and
+         "December25_ChickenZucchini", https://huggingface.co/VibroNav
+Licence: CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/),
+         not for commercial use
+Changes: single insertions were cut out and joined to one session, and the
+         noise, hum and number format of the needle board were added

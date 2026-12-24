@@ -1,8 +1,19 @@
 # Needle tissue classifier
 
-**Use `needle_live.py`** (one file) with the firmware `needle_usb_v6.ino`.
+Two programs, both for the firmware `needle_usb_v6.ino`, both checked on Python 3.14:
 
-    pip install numpy scipy matplotlib pyserial
+| | `8hours va/` | `needle_live.py` |
+|---|---|---|
+| Best for | **inserting** the needle (in, pause, out) | **scratching** materials you can teach first |
+| Teaching | none, finds tissues by itself | press 1, 2 ... and scratch 6 s |
+| Real recording (8 insertions, zucchini / chicken) | 8 of 8 after its second look (6 of 8 live) | taught with 4: the other 4 right in all 36 splits. AUTO: finds only one tissue |
+| Simulated scratching, clearly different materials | 77 % right | AUTO 96 %, taught 99.8 % |
+
+Neither has been tried with the real board yet. How to start 8hours VA: see `8hours va/README.md`.
+
+## needle_live.py
+
+pip install numpy scipy matplotlib pyserial
     python needle_live.py            # live from the board
     python needle_live.py --demo     # try the screen without the board
 

@@ -1,0 +1,20 @@
+# What 8hours VA needs (Python 3.9 or newer; tested with Python 3.14.6).
+#
+# Usage (any machine, any editor), inside this folder:
+#   python -m venv .venv
+#   source .venv/bin/activate      # Windows: .venv\Scripts\activate
+#   pip install -r requirements.txt
+
+# Take the newest version that is ready-made for this computer. Without this
+# line, pip may pick a newer one, try to build it from source, and fail.
+--only-binary :all:
+
+numpy>=1.24
+scipy>=1.10
+PyQt6>=6.4             # the window
+pyqtgraph>=0.13        # the live plots
+pyserial>=3.5          # the needle sensor on the USB cable
+sounddevice>=0.4.6     # live sound
+matplotlib>=3.6        # color maps, and the pictures that Save writes
+
+pytest>=7              # only for the tests in tests/

@@ -1,0 +1,13 @@
+# Virtual environment (recreate per-machine: python3 -m venv .venv)
+.venv/
+venv/
+
+# Python bytecode cache
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# PyCharm project settings
+.idea/
