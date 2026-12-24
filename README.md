@@ -44,6 +44,9 @@ Simulated test (`python tests/test_needle_live.py`; random materials not used fo
 ## Fixes for "scratching paper then leather fails" (v1.2)
 
 ### offline/needle_tissue_classifier.py + needle_tissue_dsp.py
+
+![Pipeline of the offline classifier](offline/pipeline.png)
+
 - **No-contact gate (main fix).** Windows with no contact, such as the still needle or lifts between strokes, were always made into their own cluster. That cut every tissue into dozens of pieces. They are now labelled `No_contact` and left out of clustering and smoothing.
 - **DWT "denoise" turned off.** It zeroed every band with less than 1 % of the energy, which deleted the weak high-frequency bands where paper and leather differ.
 - **Short pieces merged.** Pieces shorter than 0.3 s go into their neighbour (`MIN_SEG_SEC`). Tissues are numbered in order of appearance.
