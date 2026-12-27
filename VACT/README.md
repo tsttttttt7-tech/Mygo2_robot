@@ -27,6 +27,8 @@ VACT stays number 1. [The report](VACT_report_95.md) shows the limit, and how 95
 
 ![How high can it go?](why_not_95.png)
 
+![All 303 methods](comparison_303.png)
+
 ## The older comparison of 100 methods
 
 **It has faults**, see the new report: a shared helper (the pop detector) did the work of many methods, the last
