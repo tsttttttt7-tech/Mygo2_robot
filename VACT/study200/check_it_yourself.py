@@ -26,7 +26,7 @@ def main():
     if missing: sys.exit(f"Not found: {missing}")
     new = {n: np.mean([right(found[r], data[f"labels_{i}"][k], data[f"times_{i}"]) for i, r in enumerate(recordings)]) for k, n in enumerate(names)}
     table = [q for q in csv.DictReader(open(os.path.join(HERE, "ranking_200.csv"), encoding="utf-8-sig"))]; worst = max(abs(100 * new[q["method"]] - float(q["new_live_percent"])) for q in table)
-    mine = sorted(table, key=lambda q: -(100 * new[q["method"]] + float(q["old_live_percent"])) / 2); same = [q["method"] for q in mine] == [q["method"] for q in table]
+    mine = sorted(table, key=lambda q: -(100 * new[q["method"]] + float(q["old_live_percent"])) / 2); again = [(100 * new[q["method"]] + float(q["old_live_percent"])) / 2 for q in table]; same = all(a >= b - 1e-3 for a, b in zip(again, again[1:]))
     for i, q in enumerate(mine[:10], 1): print(f"{i:3d}  {(100 * new[q['method']] + float(q['old_live_percent'])) / 2:5.1f}  {q['method']}")
-    print(f"\n{len(table)} methods, {len(recordings)} recordings. Largest difference to the list: {worst:.4f} percent points. Same order: {'yes' if same else 'no (only methods with practically the same score changed places)' if worst < .01 else 'NO'}")
+    print(f"\n{len(table)} methods, {len(recordings)} recordings. Largest difference to the list: {worst:.4f} percent points. Same order: {'yes' if same else 'NO'}")
 if __name__ == "__main__": main()

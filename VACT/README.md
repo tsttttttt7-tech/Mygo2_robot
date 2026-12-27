@@ -1,7 +1,28 @@
 # VACT: live tissue clustering with a needle and a piezo sensor
 
 VACT names the tissue by the texture of its sound picture, finds borders by a change of texture, a
-change of color or a pop, and groups all layers again at every pause. No training with labels.
+change of color or a pop, and groups all layers again at every pause. It needs no training. VACT 2 can
+also be taught: with marked recordings it says the names of the tissues, if a self-test shows that this
+works better.
+
+## 200 online methods and a blind test
+
+![The 200 best online methods](ranking_200.png)
+
+VACT 2 is number 1. All methods, settings and rules were pushed before the new recordings were opened.
+**Read the limits in the [report](VACT_report_200.md), too.**
+
+| File | What is in it |
+|---|---|
+| [VACT_report_200.md](VACT_report_200.md) | The report: results, faults of the older comparison, how to check it, what not to conclude |
+| [ranking_200.csv](ranking_200.csv) | Place 1 to 200, with scores, uncertainty, speed, source of the code |
+| `study200/` | The program code, and `frozen.json` from before the blind test |
+| `known_tissues.py`, `teach.py`, `test_known.py` | VACT 2: known tissues, teaching, tests |
+
+## The older comparison of 100 methods
+
+**It has faults**, see the new report: a shared helper (the pop detector) did the work of many methods, the last
+test was not independent, and simple answers were not shown. It is kept here only for the record.
 
 ![VACT, 100 online methods and 11 others on the same recordings](comparison_100.png)
 

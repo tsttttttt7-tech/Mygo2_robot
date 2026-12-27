@@ -1,5 +1,7 @@
 # VACT and 100 online methods: the report
 
+> **This report is outdated and has faults.** They are listed in [VACT_report_200.md](VACT_report_200.md).
+
 Vibro-acoustic tissue classification with a needle and a piezo sensor. All methods ran on the same recordings from the VA folder.
 
 ![The comparison](comparison_100.png)

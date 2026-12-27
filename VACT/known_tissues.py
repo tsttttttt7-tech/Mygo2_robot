@@ -5,8 +5,9 @@ Without this, VACT only numbers what it finds: 1, 2, 3 ... With it:
   1. SOUND. The same two things as always, before they are boiled down: 28 numbers for the
      texture of the wavelet picture, 26 band levels. Averaged over the last moments.
   2. ONE CLOUD PER TISSUE. The marked recordings show where each tissue lies and how much it
-     varies, also from recording to recording (Fisher 1936, with shrinkage). Everything far
-     from all clouds is "something new".
+     varies, also from recording to recording (Fisher 1936, with shrinkage). What is far
+     from all clouds is called "something new", but do not count on it: in the test with a
+     tissue that was not taught (rubber), it got the name of a known one.
   3. WHERE DOES IT CHANGE? A hidden Markov model (Baum 1966): a tissue lasts for a while, a
      change is rare, and a pop of the needle makes it more likely. What is shown was judged
      120 ms later, with everything heard since then. Nothing looks further ahead.
@@ -126,13 +127,14 @@ class Known:
         """How likely is a change of the tissue at this moment?"""
         return 1.0 / (1.0 + np.exp(-(self._change + self.settings["pop"] * pop)))
 
-    def save(self, path=FILE, note=""):
-        np.savez(path, names=np.array(self.names), mean=self._mean, inverse=self._inverse,
+    def save(self, path=None, note=""):
+        np.savez(path or FILE, names=np.array(self.names), mean=self._mean, inverse=self._inverse,
                  unit=self._unit, settings=json.dumps(self.settings), note=note)
 
     @classmethod
-    def load(cls, path=FILE):
+    def load(cls, path=None):
         """None if nothing was taught."""
+        path = path or FILE
         if not os.path.isfile(path):
             return None
         with np.load(path, allow_pickle=False) as f:

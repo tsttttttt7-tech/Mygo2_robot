@@ -178,6 +178,14 @@ def test_the_window_says_the_names(taught):
     assert worker.name(1, "va") == "" and TissueWorker(SignalStore()).name(1) == ""
 
 
+def test_the_app_uses_what_it_was_taught(taught, monkeypatch, tmp_path):
+    import known_tissues
+    monkeypatch.setattr(known_tissues, "FILE", str(tmp_path / "vact_known.npz"))
+    assert Known.load() is None
+    taught.model.save()
+    assert Known.load().names == ["a", "b"]
+
+
 def test_new_session_forgets_nothing_it_was_taught(taught):
     from test_tissue import NOISE
     methods = TissueMethods(NOISE, known=taught.model)
