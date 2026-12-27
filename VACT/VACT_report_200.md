@@ -51,7 +51,7 @@ bagging and ADWIN bagging. They are closely related.)
    ```
 
    `593cd1d4bf0dac8af02df38422b1837a8c4bddacfd3277082e5b077a272bfb9f`. This proves what was fixed. That I did not open the file earlier, you have to take from me.
-2. **The numbers.** This small program uses nothing of mine except the labels every method showed. It compares them with *your* `labels.csv` files:
+2. **The numbers.** Unpack `check_it_yourself.zip` (you got it in the chat; it is not in this repository). This small program (Python and numpy) uses nothing of mine except the labels every method showed. It compares them with *your* `labels.csv` files:
 
    ```bash
    python check_it_yourself.py "/folder/with/the/new/recordings"
