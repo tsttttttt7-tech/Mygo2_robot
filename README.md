@@ -1,6 +1,10 @@
 # Needle tissue classifier
 
-Two programs, both for the firmware `needle_usb_v6.ino`, both checked on Python 3.14:
+**For inserting the needle, `vact/` is the base now.** It also feels the force of the hand and can be taught names
+(`vact/README.md`). Zucchini / chicken demo: 8 of 8 live. Simulated scratching, clearly different materials: 64 %, so for
+scratching stay with `needle_live.py`. The table below compares the two programs before it.
+
+Both are for the firmware `needle_usb_v6.ino`, both checked on Python 3.14:
 
 | | `8hours va/` | `needle_live.py` |
 |---|---|---|
