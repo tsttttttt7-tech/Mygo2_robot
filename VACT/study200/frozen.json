@@ -1,0 +1,3651 @@
+{
+ "rules": "freeze: which methods, which settings, old score -> frozen.json (before the new recordings are opened)\n   final : old + blind -> ranking.csv\n\nTHE RANKING, fixed before the new recordings were opened\n  A = old recordings, live, every layer counts the same, settings chosen without the judged recording (mean of 5 recordings and of 40 glued sessions)\n  B = new marked recordings, live, every layer counts the same (mean over the recordings), settings from the old ones\n  Score = (A + B) / 2.   Shown: the best 200.   Baselines are shown, but have no place.\n  A method that behaves exactly like another one in all 45 old sessions is left out. So is a method that used the future, and a border finder,\n  clusterer or classifier that failed the function test (check_all.py). \n  VACT 2 has one place (its A is that of VACT without marks, because its self-test refuses the marks of the old recordings). VACT without marks has\n  its own place: old settings from the same 24 tries as everybody (A), and the app as it is (B).",
+ "zip_sha256": "593cd1d4bf0dac8af02df38422b1837a8c4bddacfd3277082e5b077a272bfb9f",
+ "twins_left_out": [],
+ "looked_ahead": [],
+ "failed_function_test": [
+  "Shiryaev-Roberts",
+  "Shiryaev-Roberts + pops",
+  "SOINN",
+  "k-means (river)",
+  "STREAMKMeans",
+  "eClustering (density)",
+  "Mini-batch k-means",
+  "Neural gas",
+  "Online EM mixture",
+  "Stochastic gradient tree"
+ ],
+ "methods": {
+  "VACT without marks": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.933,
+   "old_live": 0.7859,
+   "settings": {
+    "limit": 1.0320493527865626,
+    "votes": 60.07168668186492,
+    "smooth": 69,
+    "scale": 0.7088828840605244,
+    "new": 1.381018377357851,
+    "shortest": 29,
+    "again": 5.263276377699963,
+    "pop": 3.8916457271609364,
+    "settle": 34,
+    "new2": 0.5367428864597893,
+    "order": 0.9901283836638163,
+    "limit2": 2.7108684714130007,
+    "votes2": 54.02872905138041
+   }
+  },
+  "Wavelet packets + pops": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.943,
+   "old_live": 0.766,
+   "settings": {
+    "limit": 0.3142965777325954,
+    "votes": 50.297245094529856,
+    "smooth": 47,
+    "scale": 3.1258048741906226,
+    "new": 2.8558776451619474,
+    "shortest": 61,
+    "again": 15.739461786939055,
+    "pop": 4.049204907137633
+   }
+  },
+  "Kernel Scan-B (MMD) + pops": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.937,
+   "old_live": 0.7628,
+   "settings": {
+    "limit": 0.27141305293266327,
+    "block": 48,
+    "new": 0.5319543911580742,
+    "shortest": 44,
+    "again": 21.77161036813571,
+    "pop": 2.788037019550436
+   }
+  },
+  "ROCKET + pops": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.645,
+   "old_live": 0.7559,
+   "settings": {
+    "limit": 1.371812614871233,
+    "votes": 11.17527573826229,
+    "smooth": 36,
+    "scale": 1.3533730714999976,
+    "new": 0.40982204767625624,
+    "shortest": 30,
+    "again": 20.609404673891113,
+    "pop": 2.882626521219478
+   }
+  },
+  "VA + picture features": {
+   "kind": "hybrid",
+   "source": "the app VA",
+   "taught": false,
+   "function_test": 0.96,
+   "old_live": 0.7291,
+   "settings": {
+    "TISSUE_NEW": 0.3313766625492862,
+    "TISSUE_NEW_LAYER_PROOF": 3.059548917083216,
+    "TISSUE_CHANGE_INSIDE": 0.937569674301341,
+    "TISSUE_MIN_LAYER_MS": 196.21667099993385,
+    "TISSUE_VARIATION": 3.8885874639627196,
+    "TISSUE_DIFFERENCE": 4.076801356824688,
+    "TISSUE_EVIDENCE": 0.2887379782125174,
+    "TISSUE_LOUDNESS_WEIGHT": 0.4837397796341547,
+    "TISSUE_PUSH_DB": 1.4515297459101708,
+    "TISSUE_GATE_DB": 11.956662096514528,
+    "BREAK_JUMP_DB": 4.426090630576645,
+    "BREAK_PER_DB": 1.3163248110697423,
+    "TISSUE_LEARN_BLOCKS": 38.13053270337506,
+    "TISSUE_ORDER": 6.255850714640961,
+    "share": 0.492642176267835
+   }
+  },
+  "Cepstrum (MFCC) + pops": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.957,
+   "old_live": 0.7188,
+   "settings": {
+    "limit": 1.5017599913716553,
+    "votes": 11.40564317135916,
+    "smooth": 50,
+    "scale": 1.2730216688613962,
+    "new": 2.2815209017073244,
+    "shortest": 45,
+    "again": 44.72210849098537,
+    "pop": 3.4585521033966904
+   }
+  },
+  "Layers + kNN (taught)": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.957,
+   "old_live": 0.7181,
+   "settings": {
+    "sound": [
+     "va",
+     "hog"
+    ],
+    "smooth": 47.65186689613921,
+    "limit": 2.7644645331727498,
+    "votes": 23.24579457866539,
+    "smooth_b": 17,
+    "scale": 0.5721911453789134,
+    "shortest": 27,
+    "pop": 2.7746892917591133,
+    "k": 5
+   }
+  },
+  "LDA (self-training)": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.944,
+   "old_live": 0.7159,
+   "settings": {
+    "sound": [
+     "rocket"
+    ],
+    "smooth": 12.839505891459071,
+    "hold": 4,
+    "shrink": 0.005943086725419274,
+    "own": 3
+   }
+  },
+  "Scattering transform + pops": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.904,
+   "old_live": 0.7156,
+   "settings": {
+    "limit": 1.5017599913716553,
+    "votes": 11.40564317135916,
+    "smooth": 50,
+    "scale": 1.2730216688613962,
+    "new": 2.2815209017073244,
+    "shortest": 45,
+    "again": 44.72210849098537,
+    "pop": 3.4585521033966904
+   }
+  },
+  "Acoustic emission hits + pops": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.628,
+   "old_live": 0.7118,
+   "settings": {
+    "limit": 1.5017599913716553,
+    "votes": 11.40564317135916,
+    "smooth": 50,
+    "scale": 1.2730216688613962,
+    "new": 2.2815209017073244,
+    "shortest": 45,
+    "again": 44.72210849098537,
+    "pop": 3.4585521033966904
+   }
+  },
+  "Spectral flux": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.891,
+   "old_live": 0.7097,
+   "settings": {
+    "times": 6.836484772734558,
+    "memory": 65,
+    "new": 0.347751291093213,
+    "shortest": 52,
+    "again": 20.43787166164872
+   }
+  },
+  "ChangeFinder + pops": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.94,
+   "old_live": 0.6993,
+   "settings": {
+    "limit": 29.82337780257884,
+    "forget": 0.012188335471209991,
+    "smooth": 17,
+    "new": 0.7475271927148588,
+    "shortest": 68,
+    "again": 21.196726067803425,
+    "pop": 4.854264922299234
+   }
+  },
+  "Bag of sounds + pops": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.814,
+   "old_live": 0.6897,
+   "settings": {
+    "limit": 1.5017599913716553,
+    "votes": 11.40564317135916,
+    "smooth": 50,
+    "scale": 1.2730216688613962,
+    "new": 2.2815209017073244,
+    "shortest": 45,
+    "again": 44.72210849098537,
+    "pop": 3.4585521033966904
+   }
+  },
+  "MCUSUM (Crosier)": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.959,
+   "old_live": 0.6889,
+   "settings": {
+    "limit": 11.743310760101084,
+    "k": 1.0940746757234696,
+    "new": 1.4953830396284473,
+    "shortest": 22,
+    "again": 26.213930226419855
+   }
+  },
+  "Autoencoder": {
+   "kind": "anomaly detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.959,
+   "old_live": 0.6887,
+   "settings": {
+    "votes": 14.569294774207286,
+    "times": 0.6572002550253973,
+    "rate": 0.011404954449810219,
+    "new": 0.7787252363797722,
+    "shortest": 22,
+    "again": 27.942993451354173
+   }
+  },
+  "HDDM (weighted)": {
+   "kind": "change detector",
+   "source": "river",
+   "taught": false,
+   "function_test": 0.959,
+   "old_live": 0.6877,
+   "settings": {
+    "conf": 0.006449157875481114,
+    "l": 0.26512259742974303,
+    "times": 1.9657809911002364,
+    "back": 25,
+    "new": 1.0139491476424018,
+    "shortest": 44,
+    "again": 49.87197161904835
+   }
+  },
+  "MiniRocket + pops": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.706,
+   "old_live": 0.6859,
+   "settings": {
+    "limit": 0.4717409924714915,
+    "votes": 13.89822539017561,
+    "smooth": 51,
+    "scale": 0.7213629625518407,
+    "new": 2.0656948283385748,
+    "shortest": 23,
+    "again": 56.59091898038798,
+    "pop": 2.3156958564651826
+   }
+  },
+  "HMM, many paths + pops": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.986,
+   "old_live": 0.6833,
+   "settings": {
+    "new": 2.6952112834867843,
+    "chance": 0.0037838141219487262,
+    "evidence": 0.0441692946203247,
+    "pops": 1.8098827092128786,
+    "hold": 7
+   }
+  },
+  "Hotelling T2 chart": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.932,
+   "old_live": 0.6819,
+   "settings": {
+    "limit": 1.741530747604278,
+    "frames": 23,
+    "new": 0.3724446716695476,
+    "shortest": 44,
+    "again": 50.33256149102989
+   }
+  },
+  "Sample entropy": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.892,
+   "old_live": 0.678,
+   "settings": {
+    "limit": 0.3533111252256513,
+    "votes": 6.366256537801926,
+    "smooth": 12,
+    "scale": 2.9117495633393684,
+    "new": 1.800022798083526,
+    "shortest": 67,
+    "again": 56.89532287115598
+   }
+  },
+  "Only the pops": {
+   "kind": "change detector",
+   "source": "the app VA",
+   "taught": false,
+   "function_test": 0.514,
+   "old_live": 0.6767,
+   "settings": {
+    "new": 1.061536077271965,
+    "shortest": 54,
+    "again": 22.359440684928657,
+    "pop": 2.6546149150390184
+   }
+  },
+  "Recurrence (RQA) + pops": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.663,
+   "old_live": 0.6766,
+   "settings": {
+    "limit": 0.4717409924714915,
+    "votes": 13.89822539017561,
+    "smooth": 51,
+    "scale": 0.7213629625518407,
+    "new": 2.0656948283385748,
+    "shortest": 23,
+    "again": 56.59091898038798,
+    "pop": 2.3156958564651826
+   }
+  },
+  "BIRCH": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.97,
+   "old_live": 0.6762,
+   "settings": {
+    "radius": 1.3239020563253867,
+    "distance": 1.5032916061630732,
+    "smooth": 26.370635130129173,
+    "hold": 9
+   }
+  },
+  "Frequency-sensitive learning": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.843,
+   "old_live": 0.6748,
+   "settings": {
+    "k": 3,
+    "spread": 1.9866185417630158,
+    "rate": 0.0042169138027682565,
+    "smooth": 57.11361578335775,
+    "hold": 6
+   }
+  },
+  "VA": {
+   "kind": "hybrid",
+   "source": "the app VA",
+   "taught": false,
+   "function_test": 0.988,
+   "old_live": 0.6736,
+   "settings": {
+    "TISSUE_NEW": 0.14711127602954369,
+    "TISSUE_NEW_LAYER_PROOF": 4.723737603051502,
+    "TISSUE_CHANGE_INSIDE": 1.0641069344743683,
+    "TISSUE_MIN_LAYER_MS": 194.43553654243044,
+    "TISSUE_VARIATION": 3.8761041059430337,
+    "TISSUE_DIFFERENCE": 4.753971284332173,
+    "TISSUE_EVIDENCE": 0.13745531355941554,
+    "TISSUE_LOUDNESS_WEIGHT": 0.21437236305103818,
+    "TISSUE_PUSH_DB": 1.9139758294513547,
+    "TISSUE_GATE_DB": 6.131892533458538,
+    "BREAK_JUMP_DB": 3.6770287008110984,
+    "BREAK_PER_DB": 0.7972535615797869,
+    "TISSUE_LEARN_BLOCKS": 23.66845885934994,
+    "TISSUE_ORDER": 2.6221064810171297
+   }
+  },
+  "Tamura texture + pops": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.804,
+   "old_live": 0.6732,
+   "settings": {
+    "limit": 1.5017599913716553,
+    "votes": 11.40564317135916,
+    "smooth": 50,
+    "scale": 1.2730216688613962,
+    "new": 2.2815209017073244,
+    "shortest": 45,
+    "again": 44.72210849098537,
+    "pop": 3.4585521033966904
+   }
+  },
+  "Spectral flux + pops": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.883,
+   "old_live": 0.6727,
+   "settings": {
+    "times": 24.69414226771196,
+    "memory": 62,
+    "new": 2.2815209017073244,
+    "shortest": 45,
+    "again": 44.72210849098537,
+    "pop": 3.4585521033966904
+   }
+  },
+  "k-means (taught start)": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.943,
+   "old_live": 0.6722,
+   "settings": {
+    "sound": [
+     "haralick"
+    ],
+    "smooth": 12.293034212914977,
+    "hold": 23,
+    "follow": 0.040486484432156154
+   }
+  },
+  "Wavelet packets": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.981,
+   "old_live": 0.6713,
+   "settings": {
+    "limit": 0.3533111252256513,
+    "votes": 6.366256537801926,
+    "smooth": 12,
+    "scale": 2.9117495633393684,
+    "new": 1.800022798083526,
+    "shortest": 67,
+    "again": 56.89532287115598
+   }
+  },
+  "Modified Huber": {
+   "kind": "taught classifier",
+   "source": "scikit-learn",
+   "taught": true,
+   "function_test": 0.932,
+   "old_live": 0.6708,
+   "settings": {
+    "sound": [
+     "va",
+     "hog"
+    ],
+    "smooth": 12.237457312879641,
+    "hold": 17,
+    "alpha": 0.00021584690047057406
+   }
+  },
+  "Modulation spectrum + pops": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.687,
+   "old_live": 0.6663,
+   "settings": {
+    "limit": 0.3142965777325954,
+    "votes": 50.297245094529856,
+    "smooth": 47,
+    "scale": 3.1258048741906226,
+    "new": 2.8558776451619474,
+    "shortest": 61,
+    "again": 15.739461786939055,
+    "pop": 4.049204907137633
+   }
+  },
+  "Log area ratios (LPC)": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.935,
+   "old_live": 0.6661,
+   "settings": {
+    "limit": 0.3533111252256513,
+    "votes": 6.366256537801926,
+    "smooth": 12,
+    "scale": 2.9117495633393684,
+    "new": 1.800022798083526,
+    "shortest": 67,
+    "again": 56.89532287115598
+   }
+  },
+  "Energy distance": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.933,
+   "old_live": 0.6625,
+   "settings": {
+    "limit": 2.769166251652361,
+    "frames": 23,
+    "new": 2.8436906033296676,
+    "shortest": 46,
+    "again": 31.388415660281748
+   }
+  },
+  "LBP + pops": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.814,
+   "old_live": 0.6614,
+   "settings": {
+    "limit": 0.4717409924714915,
+    "votes": 13.89822539017561,
+    "smooth": 51,
+    "scale": 0.7213629625518407,
+    "new": 2.0656948283385748,
+    "shortest": 23,
+    "again": 56.59091898038798,
+    "pop": 2.3156958564651826
+   }
+  },
+  "Subspace tracking (Oja) + pops": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.959,
+   "old_live": 0.6598,
+   "settings": {
+    "votes": 25.0,
+    "times": 2.0,
+    "learn": 0.01,
+    "new": 1.0,
+    "shortest": 40,
+    "again": 20.0,
+    "pop": 2.5
+   }
+  },
+  "Haralick + pops": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.824,
+   "old_live": 0.6578,
+   "settings": {
+    "limit": 1.157801717659149,
+    "votes": 5.286666353097919,
+    "smooth": 52,
+    "scale": 0.6053686049831539,
+    "new": 1.4286892979297492,
+    "shortest": 29,
+    "again": 31.07260077615448,
+    "pop": 5.606969833049681
+   }
+  },
+  "Probabilistic neural net": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.944,
+   "old_live": 0.6568,
+   "settings": {
+    "sound": [
+     "va",
+     "haralick"
+    ],
+    "smooth": 46.51805376464823,
+    "hold": 2,
+    "width": 0.3835632221039138
+   }
+  },
+  "HMM + pops": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.892,
+   "old_live": 0.6566,
+   "settings": {
+    "new": 1.0,
+    "chance": 0.003,
+    "evidence": 0.08,
+    "pops": 1.0,
+    "hold": 20
+   }
+  },
+  "Nearest class mean": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.942,
+   "old_live": 0.6562,
+   "settings": {
+    "sound": [
+     "va",
+     "haralick"
+    ],
+    "smooth": 50.68600751746637,
+    "hold": 3
+   }
+  },
+  "Projectron": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.937,
+   "old_live": 0.6561,
+   "settings": {
+    "sound": [
+     "va",
+     "hog"
+    ],
+    "smooth": 13.559700264089756,
+    "hold": 8,
+    "width": 1.516556287769036,
+    "eta": 0.030910982802406454
+   }
+  },
+  "xStream": {
+   "kind": "anomaly detector",
+   "source": "pysad",
+   "taught": false,
+   "function_test": 0.957,
+   "old_live": 0.6558,
+   "settings": {
+    "votes": 9.003410911000511,
+    "times": 0.9936932283896549,
+    "window": 30,
+    "new": 1.1694832768990386,
+    "shortest": 44,
+    "again": 25.34498736348678
+   }
+  },
+  "ILVQ": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.973,
+   "old_live": 0.6542,
+   "settings": {
+    "sound": [
+     "va",
+     "haralick",
+     "gabor",
+     "rocket",
+     "cepstrum",
+     "hog"
+    ],
+    "smooth": 48.42818293865774,
+    "hold": 3,
+    "radius": 0.7367578636924579,
+    "rate": 0.05766108629410088
+   }
+  },
+  "Haralick": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.856,
+   "old_live": 0.6533,
+   "settings": {
+    "limit": 0.5962159370337929,
+    "votes": 24.281535266272684,
+    "smooth": 34,
+    "scale": 1.7837863778869532,
+    "new": 1.3499636500630243,
+    "shortest": 49,
+    "again": 14.606584956996018
+   }
+  },
+  "STA/LTA (earthquakes)": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.805,
+   "old_live": 0.6524,
+   "settings": {
+    "ratio": 7.998877087875881,
+    "short": 14,
+    "long": 121,
+    "new": 1.0519726230559963,
+    "shortest": 36,
+    "again": 24.88896391739221
+   }
+  },
+  "KSWIN": {
+   "kind": "change detector",
+   "source": "river",
+   "taught": false,
+   "function_test": 0.942,
+   "old_live": 0.6516,
+   "settings": {
+    "alpha": 2.177113202151201e-05,
+    "window": 126,
+    "back": 38,
+    "new": 1.8892081869380906,
+    "shortest": 38,
+    "again": 34.777827848699616
+   }
+  },
+  "GLVQ": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.937,
+   "old_live": 0.6512,
+   "settings": {
+    "sound": [
+     "va",
+     "hog"
+    ],
+    "smooth": 15.877284236296836,
+    "hold": 5,
+    "rate": 0.20133839961240432,
+    "each": 3
+   }
+  },
+  "Vowpal Wabbit neural": {
+   "kind": "taught classifier",
+   "source": "vowpalwabbit",
+   "taught": true,
+   "function_test": 0.936,
+   "old_live": 0.651,
+   "settings": {
+    "sound": [
+     "va",
+     "hog"
+    ],
+    "smooth": 14.636535307900973,
+    "hold": 9,
+    "rate": 0.021940427635016583,
+    "neurons": 17
+   }
+  },
+  "Sound parts (NMF)": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.95,
+   "old_live": 0.651,
+   "settings": {
+    "limit": 0.41238627819343604,
+    "votes": 8.623404423434781,
+    "smooth": 23,
+    "scale": 2.848227981513164,
+    "new": 0.37516518593527587,
+    "shortest": 64,
+    "again": 6.348594724873093
+   }
+  },
+  "ADWIN": {
+   "kind": "change detector",
+   "source": "river",
+   "taught": false,
+   "function_test": 0.949,
+   "old_live": 0.6502,
+   "settings": {
+    "delta": 2.633617627684801e-06,
+    "back": 21,
+    "new": 1.2019450985893183,
+    "shortest": 43,
+    "again": 14.327496748835449
+   }
+  },
+  "StrAP (affinity)": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.942,
+   "old_live": 0.6499,
+   "settings": {
+    "radius": 0.9521854188608471,
+    "price": 1.929832964865446,
+    "smooth": 42.6602845232599,
+    "hold": 6
+   }
+  },
+  "HMM, many paths": {
+   "kind": "Markov model",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.986,
+   "old_live": 0.6499,
+   "settings": {
+    "new": 2.6952112834867843,
+    "chance": 0.0037838141219487262,
+    "evidence": 0.0441692946203247,
+    "hold": 35
+   }
+  },
+  "HMM": {
+   "kind": "Markov model",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.89,
+   "old_live": 0.6484,
+   "settings": {
+    "new": 1.0,
+    "chance": 0.003,
+    "evidence": 0.08,
+    "hold": 20
+   }
+  },
+  "Variogram": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.726,
+   "old_live": 0.6483,
+   "settings": {
+    "limit": 1.477926528803505,
+    "votes": 37.34764096780107,
+    "smooth": 29,
+    "scale": 3.6802465487875047,
+    "new": 1.3216347647089963,
+    "shortest": 36,
+    "again": 22.562030851845215
+   }
+  },
+  "Bayesian change points": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.943,
+   "old_live": 0.6479,
+   "settings": {
+    "chance": 0.002953847324956155,
+    "evidence": 0.11387187764866652,
+    "memory": 191,
+    "new": 1.1305208832273712,
+    "shortest": 61,
+    "again": 20.72686072151406
+   }
+  },
+  "Scattering transform": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.941,
+   "old_live": 0.6478,
+   "settings": {
+    "limit": 0.41238627819343604,
+    "votes": 8.623404423434781,
+    "smooth": 23,
+    "scale": 2.848227981513164,
+    "new": 0.37516518593527587,
+    "shortest": 64,
+    "again": 6.348594724873093
+   }
+  },
+  "AROW": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.937,
+   "old_live": 0.6478,
+   "settings": {
+    "sound": [
+     "rocket"
+    ],
+    "smooth": 15.487965920269621,
+    "hold": 3,
+    "r": 1.8268942281532308
+   }
+  },
+  "RDDM": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.979,
+   "old_live": 0.6462,
+   "settings": {
+    "limit": 3.0,
+    "times": 2.0,
+    "back": 12,
+    "new": 1.0,
+    "shortest": 40,
+    "again": 20.0
+   }
+  },
+  "Layers + ridge (taught)": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.958,
+   "old_live": 0.6458,
+   "settings": {
+    "sound": [
+     "va"
+    ],
+    "smooth": 58.12770774999297,
+    "limit": 1.5017599913716553,
+    "votes": 11.40564317135916,
+    "smooth_b": 50,
+    "scale": 0.7571912919394105,
+    "shortest": 68,
+    "pop": 2.8334673501165737,
+    "ridge": 33.64662031702501
+   }
+  },
+  "ClusTree": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.869,
+   "old_live": 0.6455,
+   "settings": {
+    "radius": 1.706782291990406,
+    "distance": 1.2898233875618632,
+    "fading": 0.0013680095279726915,
+    "smooth": 68.53257594728649,
+    "hold": 6
+   }
+  },
+  "eClass0 (fuzzy rules)": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.988,
+   "old_live": 0.6453,
+   "settings": {
+    "sound": [
+     "gabor"
+    ],
+    "smooth": 41.28051293761399,
+    "hold": 5,
+    "radius": 0.6873781161629764
+   }
+  },
+  "One against one": {
+   "kind": "taught classifier",
+   "source": "river",
+   "taught": true,
+   "function_test": 0.937,
+   "old_live": 0.6446,
+   "settings": {
+    "sound": [
+     "va",
+     "hog"
+    ],
+    "smooth": 12.237457312879641,
+    "hold": 17,
+    "rate": 0.007783354659240598
+   }
+  },
+  "Layers + nearest mean (taught)": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.957,
+   "old_live": 0.6424,
+   "settings": {
+    "sound": [
+     "gabor"
+    ],
+    "smooth": 34.307734346097995,
+    "limit": 2.095979367964946,
+    "votes": 53.95596528162188,
+    "smooth_b": 53,
+    "scale": 1.0912199849039603,
+    "shortest": 34,
+    "pop": 1.7042249774279963
+   }
+  },
+  "Needle events (pops per s)": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.573,
+   "old_live": 0.6412,
+   "settings": {
+    "limit": 0.39897091575167415,
+    "votes": 52.48964780143042,
+    "smooth": 50,
+    "scale": 1.7661936678673282,
+    "new": 0.7661336750043458,
+    "shortest": 22,
+    "again": 28.289290587949658
+   }
+  },
+  "Bhattacharyya distance": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.93,
+   "old_live": 0.641,
+   "settings": {
+    "limit": 0.709666401968228,
+    "frames": 30,
+    "new": 1.1204001557151586,
+    "shortest": 27,
+    "again": 53.353003101807744
+   }
+  },
+  "Subspace tracking (Oja)": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.953,
+   "old_live": 0.641,
+   "settings": {
+    "votes": 7.926502922100669,
+    "times": 1.7279707129046147,
+    "learn": 0.014911872035741035,
+    "new": 1.1694832768990386,
+    "shortest": 44,
+    "again": 25.34498736348678
+   }
+  },
+  "Fuzzy ARTMAP": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.968,
+   "old_live": 0.6402,
+   "settings": {
+    "sound": [
+     "va"
+    ],
+    "smooth": 30.0,
+    "hold": 8,
+    "vigilance": 0.7,
+    "rate": 1.0
+   }
+  },
+  "Layers + naive Bayes (taught)": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.958,
+   "old_live": 0.638,
+   "settings": {
+    "sound": [
+     "va",
+     "hog"
+    ],
+    "smooth": 12.363904640625087,
+    "limit": 0.4852862774153933,
+    "votes": 7.819986768217398,
+    "smooth_b": 38,
+    "scale": 0.6013166424652293,
+    "shortest": 38,
+    "pop": 1.549530325165932
+   }
+  },
+  "AutoCloud (TEDA)": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.989,
+   "old_live": 0.6369,
+   "settings": {
+    "m": 1.5484842422227423,
+    "spread": 0.3445441737078127,
+    "smooth": 32.72947160523997,
+    "hold": 15
+   }
+  },
+  "SAM-kNN": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.946,
+   "old_live": 0.6363,
+   "settings": {
+    "sound": [
+     "va",
+     "hog"
+    ],
+    "smooth": 12.237457312879641,
+    "hold": 17,
+    "k": 1
+   }
+  },
+  "Perceptron": {
+   "kind": "taught classifier",
+   "source": "river",
+   "taught": true,
+   "function_test": 0.933,
+   "old_live": 0.636,
+   "settings": {
+    "sound": [
+     "va",
+     "hog"
+    ],
+    "smooth": 11.251668333652505,
+    "hold": 4,
+    "l2": 0.0008140675984583287
+   }
+  },
+  "MIRA": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.933,
+   "old_live": 0.6354,
+   "settings": {
+    "sound": [
+     "va",
+     "hog"
+    ],
+    "smooth": 12.237457312879641,
+    "hold": 17,
+    "C": 0.0002423224390060893
+   }
+  },
+  "LVQ1": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.95,
+   "old_live": 0.6347,
+   "settings": {
+    "sound": [
+     "va",
+     "haralick"
+    ],
+    "smooth": 50.68600751746637,
+    "hold": 3,
+    "rate": 0.06868254329007015,
+    "each": 1
+   }
+  },
+  "Bag of sounds (codebook)": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.814,
+   "old_live": 0.6343,
+   "settings": {
+    "limit": 1.3948632579417377,
+    "votes": 7.205604884421611,
+    "smooth": 42,
+    "scale": 1.0389519440311719,
+    "new": 0.4574173323077405,
+    "shortest": 45,
+    "again": 5.256173484943021
+   }
+  },
+  "Gammatone (GFCC)": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.991,
+   "old_live": 0.6343,
+   "settings": {
+    "limit": 0.3533111252256513,
+    "votes": 6.366256537801926,
+    "smooth": 12,
+    "scale": 2.9117495633393684,
+    "new": 1.800022798083526,
+    "shortest": 67,
+    "again": 56.89532287115598
+   }
+  },
+  "Modulation spectrum": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.766,
+   "old_live": 0.633,
+   "settings": {
+    "limit": 0.5962159370337929,
+    "votes": 24.281535266272684,
+    "smooth": 34,
+    "scale": 1.7837863778869532,
+    "new": 1.3499636500630243,
+    "shortest": 49,
+    "again": 14.606584956996018
+   }
+  },
+  "Hjorth parameters": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.949,
+   "old_live": 0.6328,
+   "settings": {
+    "limit": 0.3533111252256513,
+    "votes": 6.366256537801926,
+    "smooth": 12,
+    "scale": 2.9117495633393684,
+    "new": 1.800022798083526,
+    "shortest": 67,
+    "again": 56.89532287115598
+   }
+  },
+  "Soft confidence-weighted": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.936,
+   "old_live": 0.6327,
+   "settings": {
+    "sound": [
+     "va",
+     "hog"
+    ],
+    "smooth": 13.559700264089756,
+    "hold": 8,
+    "C": 0.15863382765741457,
+    "sure": 0.23731025043582138
+   }
+  },
+  "Softmax regression (SGD)": {
+   "kind": "taught classifier",
+   "source": "river",
+   "taught": true,
+   "function_test": 0.938,
+   "old_live": 0.6312,
+   "settings": {
+    "sound": [
+     "va",
+     "hog"
+    ],
+    "smooth": 14.636535307900973,
+    "hold": 9,
+    "rate": 0.0022120037106432493,
+    "l2": 0.020689982192171275
+   }
+  },
+  "EDMStream": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.949,
+   "old_live": 0.6303,
+   "settings": {
+    "radius": 1.3852259806871565,
+    "distance": 1.312151367480017,
+    "fading": 0.002953847324956155,
+    "smooth": 73.95079389322342,
+    "hold": 9
+   }
+  },
+  "Kernel RLS": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.987,
+   "old_live": 0.63,
+   "settings": {
+    "sound": [
+     "gabor"
+    ],
+    "smooth": 32.72947160523997,
+    "hold": 6,
+    "width": 2.9207547575534654,
+    "eta": 0.014906341705563488,
+    "ridge": 0.005324634579292162
+   }
+  },
+  "Distance to neighbours": {
+   "kind": "anomaly detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.956,
+   "old_live": 0.6296,
+   "settings": {
+    "votes": 14.569294774207286,
+    "times": 0.6572002550253973,
+    "k": 2,
+    "new": 0.7787252363797722,
+    "shortest": 22,
+    "again": 27.942993451354173
+   }
+  },
+  "LDA (online)": {
+   "kind": "taught classifier",
+   "source": "own, equals scikit-learn",
+   "taught": true,
+   "function_test": 0.946,
+   "old_live": 0.6291,
+   "settings": {
+    "sound": [
+     "rocket"
+    ],
+    "smooth": 15.487965920269621,
+    "hold": 3,
+    "shrink": 0.00854775061636865
+   }
+  },
+  "Online k-means": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.953,
+   "old_live": 0.6289,
+   "settings": {
+    "radius": 1.3995827693139904,
+    "smooth": 13.985468210233485,
+    "hold": 25
+   }
+  },
+  "Likelihood ratio": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.947,
+   "old_live": 0.628,
+   "settings": {
+    "proof": 1.3308830375133742,
+    "inside": 0.6963954884699591,
+    "new": 0.3724446716695476,
+    "shortest": 44,
+    "again": 50.33256149102989
+   }
+  },
+  "CEDAS": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.951,
+   "old_live": 0.6279,
+   "settings": {
+    "radius": 0.8,
+    "needed": 3.0,
+    "energy": 2000.0,
+    "smooth": 30.0,
+    "hold": 20
+   }
+  },
+  "Particle filter": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.959,
+   "old_live": 0.6277,
+   "settings": {
+    "chance": 3.5176632698545834e-05,
+    "evidence": 0.08165343303965437,
+    "new": 1.4953830396284473,
+    "shortest": 22,
+    "again": 26.213930226419855
+   }
+  },
+  "Variogram + pops": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.734,
+   "old_live": 0.6274,
+   "settings": {
+    "limit": 1.2,
+    "votes": 25.0,
+    "smooth": 35,
+    "scale": 1.2,
+    "new": 1.0,
+    "shortest": 40,
+    "again": 20.0,
+    "pop": 2.5
+   }
+  },
+  "Sticky HDP-HMM": {
+   "kind": "Markov model",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.985,
+   "old_live": 0.6266,
+   "settings": {
+    "new": 0.3482011520757266,
+    "chance": 9.197550017788851e-05,
+    "evidence": 0.24081710531066938,
+    "kappa": 29.812683411126976,
+    "hold": 8
+   }
+  },
+  "FLOSS (matrix profile)": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.958,
+   "old_live": 0.6259,
+   "settings": {
+    "limit": 0.3539843811353308,
+    "length": 11,
+    "new": 2.3382678345482844,
+    "shortest": 76,
+    "again": 12.96501132335666
+   }
+  },
+  "Online Newton step": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.946,
+   "old_live": 0.6254,
+   "settings": {
+    "sound": [
+     "rocket"
+    ],
+    "smooth": 15.487965920269621,
+    "hold": 3,
+    "a": 0.37607777768783346
+   }
+  },
+  "Layers + neural network (taught)": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.964,
+   "old_live": 0.6254,
+   "settings": {
+    "sound": [
+     "rocket"
+    ],
+    "smooth": 22.870093410144147,
+    "limit": 1.0713780256885348,
+    "votes": 7.899109031909423,
+    "smooth_b": 23,
+    "scale": 0.5063121984490654,
+    "shortest": 44,
+    "pop": 3.528694364158002,
+    "neurons": 11,
+    "rate": 0.005446824980078027
+   }
+  },
+  "Video background model": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.959,
+   "old_live": 0.6253,
+   "settings": {
+    "share": 0.07422103354373974,
+    "votes": 6,
+    "new": 1.3597242535770755,
+    "shortest": 24,
+    "again": 8.149256777942004
+   }
+  },
+  "Switching Kalman (IMM) + pops": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.959,
+   "old_live": 0.6249,
+   "settings": {
+    "sure": 0.7546615289563777,
+    "jump": 0.1046210584014425,
+    "chance": 0.01571867392940787,
+    "new": 0.7475271927148588,
+    "shortest": 68,
+    "again": 21.196726067803425,
+    "pop": 4.854264922299234
+   }
+  },
+  "Output codes": {
+   "kind": "taught classifier",
+   "source": "river",
+   "taught": true,
+   "function_test": 0.939,
+   "old_live": 0.6247,
+   "settings": {
+    "sound": [
+     "va",
+     "hog"
+    ],
+    "smooth": 13.559700264089756,
+    "hold": 8,
+    "rate": 0.12777460966509996,
+    "size": 6
+   }
+  },
+  "Hedge (five experts)": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.941,
+   "old_live": 0.6246,
+   "settings": {
+    "sound": [
+     "va",
+     "haralick",
+     "gabor",
+     "rocket",
+     "cepstrum",
+     "hog"
+    ],
+    "smooth": 24.13228286472407,
+    "hold": 10,
+    "rate": 0.0375097722181006
+   }
+  },
+  "Passive-aggressive (PA-II)": {
+   "kind": "taught classifier",
+   "source": "river",
+   "taught": true,
+   "function_test": 0.94,
+   "old_live": 0.6234,
+   "settings": {
+    "sound": [
+     "va",
+     "hog"
+    ],
+    "smooth": 12.237457312879641,
+    "hold": 17,
+    "C": 0.0002423224390060893
+   }
+  },
+  "AIC picker (earthquakes)": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.937,
+   "old_live": 0.6231,
+   "settings": {
+    "limit": 0.39390879768441395,
+    "votes": 29.478928479544226,
+    "smooth": 15,
+    "new": 2.6411323928776684,
+    "shortest": 41,
+    "again": 14.0108793537803
+   }
+  },
+  "HMM (taught)": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.968,
+   "old_live": 0.6229,
+   "settings": {
+    "sound": [
+     "rocket"
+    ],
+    "smooth": 38.8905626567685,
+    "hold": 3,
+    "shrink": 0.023589427735466215,
+    "evidence": 0.5337665183747794,
+    "change": 0.0026997445607557908
+   }
+  },
+  "Neural network (online)": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.934,
+   "old_live": 0.6223,
+   "settings": {
+    "sound": [
+     "va",
+     "hog"
+    ],
+    "smooth": 13.559700264089756,
+    "hold": 8,
+    "neurons": 26,
+    "rate": 0.0030910982802406454
+   }
+  },
+  "Gabor filters": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.716,
+   "old_live": 0.6222,
+   "settings": {
+    "limit": 0.39897091575167415,
+    "votes": 52.48964780143042,
+    "smooth": 50,
+    "scale": 1.7661936678673282,
+    "new": 0.7661336750043458,
+    "shortest": 22,
+    "again": 28.289290587949658
+   }
+  },
+  "Leveraging bagging": {
+   "kind": "taught classifier",
+   "source": "river",
+   "taught": true,
+   "function_test": 0.93,
+   "old_live": 0.6198,
+   "settings": {
+    "sound": [
+     "hog"
+    ],
+    "smooth": 76.22600489597647,
+    "hold": 9,
+    "grace": 110,
+    "delta": 1.7184098504133593e-07,
+    "many": 5,
+    "w": 1.3188535151716807
+   }
+  },
+  "Averaged SGD": {
+   "kind": "taught classifier",
+   "source": "scikit-learn",
+   "taught": true,
+   "function_test": 0.941,
+   "old_live": 0.6195,
+   "settings": {
+    "sound": [
+     "va",
+     "hog"
+    ],
+    "smooth": 13.559700264089756,
+    "hold": 8,
+    "alpha": 0.006530540350027465,
+    "rate": 0.008487524653385299
+   }
+  },
+  "Gaussian mixture": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.965,
+   "old_live": 0.619,
+   "settings": {
+    "radius": 2.2986576463935418,
+    "memory": 796.4533179326359,
+    "smooth": 19.395296856688425,
+    "hold": 26
+   }
+  },
+  "Needle force model": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.469,
+   "old_live": 0.6187,
+   "settings": {
+    "limit": 0.39897091575167415,
+    "votes": 52.48964780143042,
+    "smooth": 50,
+    "scale": 1.7661936678673282,
+    "new": 0.7661336750043458,
+    "shortest": 22,
+    "again": 28.289290587949658
+   }
+  },
+  "ADWIN boosting": {
+   "kind": "taught classifier",
+   "source": "river",
+   "taught": true,
+   "function_test": 0.94,
+   "old_live": 0.6179,
+   "settings": {
+    "sound": [
+     "va",
+     "haralick"
+    ],
+    "smooth": 10.28623419968022,
+    "hold": 10,
+    "grace": 94,
+    "delta": 0.06786877571109595,
+    "many": 10
+   }
+  },
+  "Online LODA": {
+   "kind": "anomaly detector",
+   "source": "pysad",
+   "taught": false,
+   "function_test": 0.969,
+   "old_live": 0.6158,
+   "settings": {
+    "votes": 32.757951674684804,
+    "times": 0.9212118063131342,
+    "bins": 13,
+    "new": 0.3724446716695476,
+    "shortest": 44,
+    "again": 50.33256149102989
+   }
+  },
+  "Layers + LDA (taught)": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.96,
+   "old_live": 0.6157,
+   "settings": {
+    "sound": [
+     "rocket"
+    ],
+    "smooth": 12.839505891459071,
+    "limit": 0.5932823825992098,
+    "votes": 6.949161793308118,
+    "smooth_b": 21,
+    "scale": 0.7791434039830228,
+    "shortest": 22,
+    "pop": 3.4581835893898036,
+    "shrink": 0.0783368642101144
+   }
+  },
+  "Kohonen map (SOM)": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.803,
+   "old_live": 0.6155,
+   "settings": {
+    "distance": 0.43260430641552067,
+    "rate": 0.014555846498659247,
+    "reach": 0.8627320869213535,
+    "smooth": 13.328818057171443,
+    "hold": 8
+   }
+  },
+  "Hyperdimensional computing": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.968,
+   "old_live": 0.6154,
+   "settings": {
+    "sound": [
+     "rocket"
+    ],
+    "smooth": 67.49152718342356,
+    "hold": 3,
+    "rate": 0.21768843980393837,
+    "width": 2.1989928437491812
+   }
+  },
+  "Semi-Markov (HSMM)": {
+   "kind": "Markov model",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.998,
+   "old_live": 0.6154,
+   "settings": {
+    "new": 0.4938061979897074,
+    "chance": 4.383389368874467e-06,
+    "evidence": 0.20921387050319346,
+    "kappa": 57.237314283496914,
+    "hold": 14
+   }
+  },
+  "NORMA (kernel SVM)": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.946,
+   "old_live": 0.6152,
+   "settings": {
+    "sound": [
+     "va",
+     "hog"
+    ],
+    "smooth": 30.30632169861971,
+    "hold": 4,
+    "width": 0.7447157660014692,
+    "rate": 0.22509569304053112,
+    "decay": 0.008907073392252343
+   }
+  },
+  "Gaussian naive Bayes": {
+   "kind": "taught classifier",
+   "source": "river",
+   "taught": true,
+   "function_test": 0.94,
+   "old_live": 0.6149,
+   "settings": {
+    "sound": [
+     "va",
+     "haralick"
+    ],
+    "smooth": 13.651169963384627,
+    "hold": 4
+   }
+  },
+  "DP-means": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.912,
+   "old_live": 0.6149,
+   "settings": {
+    "radius": 2.4964236009425522,
+    "smooth": 10.398456530258006,
+    "hold": 23
+   }
+  },
+  "Echo state network": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.959,
+   "old_live": 0.6146,
+   "settings": {
+    "votes": 4.423610577338756,
+    "times": 2.0343077878107323,
+    "forget": 0.0031727020667982856,
+    "new": 2.6411323928776684,
+    "shortest": 41,
+    "again": 14.0108793537803
+   }
+  },
+  "CUSUM + picture features": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.817,
+   "old_live": 0.6137,
+   "settings": {
+    "limit": 2.3641109283651343,
+    "votes": 13.853470904423178,
+    "smooth": 26,
+    "scale": 3.258477292343406,
+    "new": 1.9200619610764915,
+    "shortest": 53,
+    "again": 6.414059457626018
+   }
+  },
+  "Stacking": {
+   "kind": "taught classifier",
+   "source": "river",
+   "taught": true,
+   "function_test": 0.939,
+   "old_live": 0.6131,
+   "settings": {
+    "sound": [
+     "va",
+     "haralick"
+    ],
+    "smooth": 46.51805376464823,
+    "hold": 2,
+    "rate": 0.008249806360870226
+   }
+  },
+  "Conformal martingale": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.935,
+   "old_live": 0.6121,
+   "settings": {
+    "limit": 11.311208753903568,
+    "eps": 0.5936067587707067,
+    "new": 1.1204001557151586,
+    "shortest": 27,
+    "again": 53.353003101807744
+   }
+  },
+  "Page-Hinkley": {
+   "kind": "change detector",
+   "source": "river",
+   "taught": false,
+   "function_test": 0.959,
+   "old_live": 0.6121,
+   "settings": {
+    "delta": 0.629776184273764,
+    "limit": 49.52695758724104,
+    "back": 38,
+    "new": 1.8892081869380906,
+    "shortest": 38,
+    "again": 34.777827848699616
+   }
+  },
+  "Nonparametric CPM": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.942,
+   "old_live": 0.6116,
+   "settings": {
+    "limit": 5.246629891288234,
+    "new": 1.2418102825072632,
+    "shortest": 74,
+    "again": 27.213079117446117
+   }
+  },
+  "GLVQ (self-training)": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.93,
+   "old_live": 0.6081,
+   "settings": {
+    "sound": [
+     "va",
+     "hog"
+    ],
+    "smooth": 30.30632169861971,
+    "hold": 4,
+    "rate": 0.02518299227297193,
+    "each": 4,
+    "own": 3
+   }
+  },
+  "GWR": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.95,
+   "old_live": 0.608,
+   "settings": {
+    "radius": 0.551020956149943,
+    "age": 21,
+    "smooth": 39.14936123087469,
+    "hold": 7
+   }
+  },
+  "SOStream": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.928,
+   "old_live": 0.6077,
+   "settings": {
+    "radius": 1.1447462856699384,
+    "neighbours": 2,
+    "smooth": 17.334747669276677,
+    "hold": 34
+   }
+  },
+  "Linear SVM (Pegasos type)": {
+   "kind": "taught classifier",
+   "source": "scikit-learn",
+   "taught": true,
+   "function_test": 0.941,
+   "old_live": 0.6075,
+   "settings": {
+    "sound": [
+     "va",
+     "hog"
+    ],
+    "smooth": 11.251668333652505,
+    "hold": 4,
+    "alpha": 0.0008140675984583287
+   }
+  },
+  "Higuchi fractal dimension": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.962,
+   "old_live": 0.6069,
+   "settings": {
+    "limit": 0.3533111252256513,
+    "votes": 6.366256537801926,
+    "smooth": 12,
+    "scale": 2.9117495633393684,
+    "new": 1.800022798083526,
+    "shortest": 67,
+    "again": 56.89532287115598
+   }
+  },
+  "Streaming random patches": {
+   "kind": "taught classifier",
+   "source": "river",
+   "taught": true,
+   "function_test": 0.958,
+   "old_live": 0.6067,
+   "settings": {
+    "sound": [
+     "rocket"
+    ],
+    "smooth": 29.514674651720107,
+    "hold": 11,
+    "grace": 105,
+    "delta": 0.00031054086075930155,
+    "many": 6
+   }
+  },
+  "Logistic regression (FTRL)": {
+   "kind": "taught classifier",
+   "source": "river",
+   "taught": true,
+   "function_test": 0.941,
+   "old_live": 0.606,
+   "settings": {
+    "sound": [
+     "va",
+     "hog"
+    ],
+    "smooth": 14.636535307900973,
+    "hold": 9,
+    "rate": 0.010970213817508291,
+    "l1": 0.7626495080962484
+   }
+  },
+  "HOG": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.891,
+   "old_live": 0.6058,
+   "settings": {
+    "limit": 2.3382678345482844,
+    "votes": 72.33285227265003,
+    "smooth": 24,
+    "scale": 2.694389824481001,
+    "new": 1.0139491476424018,
+    "shortest": 44,
+    "again": 49.87197161904835
+   }
+  },
+  "FHDDM": {
+   "kind": "change detector",
+   "source": "river",
+   "taught": false,
+   "function_test": 0.959,
+   "old_live": 0.6051,
+   "settings": {
+    "window": 15,
+    "conf": 1.8094316089872102e-09,
+    "times": 1.3166348319737267,
+    "back": 8,
+    "new": 0.7787252363797722,
+    "shortest": 22,
+    "again": 27.942993451354173
+   }
+  },
+  "Acoustic emission hits": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.606,
+   "old_live": 0.6048,
+   "settings": {
+    "limit": 0.9976301746201752,
+    "votes": 15.78602303980512,
+    "smooth": 19,
+    "scale": 2.6064485383078364,
+    "new": 0.8575739632010918,
+    "shortest": 44,
+    "again": 5.238990423433743
+   }
+  },
+  "Spectral kurtosis": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.903,
+   "old_live": 0.6045,
+   "settings": {
+    "limit": 0.41238627819343604,
+    "votes": 8.623404423434781,
+    "smooth": 23,
+    "scale": 2.848227981513164,
+    "new": 0.37516518593527587,
+    "shortest": 64,
+    "again": 6.348594724873093
+   }
+  },
+  "Gabor filters + pops": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.732,
+   "old_live": 0.6038,
+   "settings": {
+    "limit": 1.061536077271965,
+    "votes": 36.31983039220649,
+    "smooth": 35,
+    "scale": 1.6868841889991348,
+    "new": 0.7957489130278426,
+    "shortest": 49,
+    "again": 14.832211724446706,
+    "pop": 4.942358856525026
+   }
+  },
+  "LBP": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.814,
+   "old_live": 0.6029,
+   "settings": {
+    "limit": 2.0233046700508908,
+    "votes": 5.065518677847466,
+    "smooth": 40,
+    "scale": 1.0014128954529968,
+    "new": 1.6304792523857945,
+    "shortest": 76,
+    "again": 9.277260077395558
+   }
+  },
+  "Density ratio (classifier)": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.954,
+   "old_live": 0.6026,
+   "settings": {
+    "limit": 2.0,
+    "frames": 30,
+    "new": 1.0,
+    "shortest": 40,
+    "again": 20.0
+   }
+  },
+  "Online AdaBoost": {
+   "kind": "taught classifier",
+   "source": "river",
+   "taught": true,
+   "function_test": 0.937,
+   "old_live": 0.6024,
+   "settings": {
+    "sound": [
+     "rocket"
+    ],
+    "smooth": 79.2218670984229,
+    "hold": 9,
+    "grace": 52,
+    "delta": 7.049933391157282e-05,
+    "many": 8
+   }
+  },
+  "CUSUM + pops": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.95,
+   "old_live": 0.6021,
+   "settings": {
+    "limit": 0.8575739632010918,
+    "votes": 24.17868520518031,
+    "smooth": 12,
+    "scale": 1.936540281824454,
+    "new": 1.2280526240898488,
+    "shortest": 47,
+    "again": 52.17293054557071,
+    "pop": 3.3928082718340193
+   }
+  },
+  "ChangeFinder": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.94,
+   "old_live": 0.6012,
+   "settings": {
+    "limit": 19.370241590259273,
+    "forget": 0.08002008247116839,
+    "smooth": 3,
+    "new": 0.3666490418612683,
+    "shortest": 21,
+    "again": 39.583822156278224
+   }
+  },
+  "Variational DP mixture": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.937,
+   "old_live": 0.6011,
+   "settings": {
+    "alpha": 0.22933130501344362,
+    "evidence": 3.683561622766076,
+    "fading": 0.0016051911333587626,
+    "smooth": 31.051211305894128,
+    "hold": 14
+   }
+  },
+  "Logistic regression (Adam)": {
+   "kind": "taught classifier",
+   "source": "river",
+   "taught": true,
+   "function_test": 0.94,
+   "old_live": 0.5997,
+   "settings": {
+    "sound": [
+     "hog"
+    ],
+    "smooth": 25.8193198491638,
+    "hold": 8,
+    "rate": 0.001090384328196852
+   }
+  },
+  "ADWIN bagging": {
+   "kind": "taught classifier",
+   "source": "river",
+   "taught": true,
+   "function_test": 0.94,
+   "old_live": 0.5991,
+   "settings": {
+    "sound": [
+     "va",
+     "haralick"
+    ],
+    "smooth": 10.28623419968022,
+    "hold": 10,
+    "grace": 94,
+    "delta": 0.06786877571109595,
+    "many": 10
+   }
+  },
+  "BOCPDMS": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.959,
+   "old_live": 0.5985,
+   "settings": {
+    "chance": 0.000750195444362012,
+    "evidence": 0.7794226115160948,
+    "memory": 386,
+    "new": 0.7253753172998837,
+    "shortest": 60,
+    "again": 18.609876149243497
+   }
+  },
+  "ALMMo-0": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.942,
+   "old_live": 0.5985,
+   "settings": {
+    "sound": [
+     "va",
+     "haralick",
+     "gabor",
+     "rocket",
+     "cepstrum",
+     "hog"
+    ],
+    "smooth": 37.83609147945271,
+    "hold": 3,
+    "radius": 0.9147980553175515
+   }
+  },
+  "Online bagging": {
+   "kind": "taught classifier",
+   "source": "river",
+   "taught": true,
+   "function_test": 0.94,
+   "old_live": 0.5979,
+   "settings": {
+    "sound": [
+     "va",
+     "haralick"
+    ],
+    "smooth": 10.28623419968022,
+    "hold": 10,
+    "grace": 94,
+    "delta": 0.06786877571109595,
+    "many": 10
+   }
+  },
+  "evoStream": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.844,
+   "old_live": 0.597,
+   "settings": {
+    "radius": 1.1298135176053083,
+    "price": 0.14820834562372423,
+    "smooth": 29.68520673457535,
+    "hold": 6
+   }
+  },
+  "CluStream": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.952,
+   "old_live": 0.5969,
+   "settings": {
+    "radius": 0.773010059256027,
+    "price": 0.2992808436547163,
+    "smooth": 42.6602845232599,
+    "hold": 6
+   }
+  },
+  "k nearest neighbours": {
+   "kind": "taught classifier",
+   "source": "river",
+   "taught": true,
+   "function_test": 0.935,
+   "old_live": 0.5956,
+   "settings": {
+    "sound": [
+     "va",
+     "haralick"
+    ],
+    "smooth": 50.68600751746637,
+    "hold": 3,
+    "k": 11,
+    "window": 139
+   }
+  },
+  "GRLVQ": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.936,
+   "old_live": 0.5943,
+   "settings": {
+    "sound": [
+     "va",
+     "hog"
+    ],
+    "smooth": 13.389038317713158,
+    "hold": 18,
+    "rate": 0.0347629594821187,
+    "each": 6
+   }
+  },
+  "Teager-Kaiser energy": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.96,
+   "old_live": 0.5938,
+   "settings": {
+    "limit": 0.3533111252256513,
+    "votes": 6.366256537801926,
+    "smooth": 12,
+    "scale": 2.9117495633393684,
+    "new": 1.800022798083526,
+    "shortest": 67,
+    "again": 56.89532287115598
+   }
+  },
+  "Extremely fast decision tree": {
+   "kind": "taught classifier",
+   "source": "river",
+   "taught": true,
+   "function_test": 0.968,
+   "old_live": 0.593,
+   "settings": {
+    "sound": [
+     "va",
+     "haralick",
+     "gabor",
+     "rocket",
+     "cepstrum",
+     "hog"
+    ],
+    "smooth": 14.267462344813957,
+    "hold": 5,
+    "grace": 113,
+    "delta": 0.00044359231364205415
+   }
+  },
+  "Bayesian probit": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.94,
+   "old_live": 0.593,
+   "settings": {
+    "sound": [
+     "gabor"
+    ],
+    "smooth": 34.307734346097995,
+    "hold": 17,
+    "beta": 11.842689780188053
+   }
+  },
+  "ALMA": {
+   "kind": "taught classifier",
+   "source": "river",
+   "taught": true,
+   "function_test": 0.941,
+   "old_live": 0.5916,
+   "settings": {
+    "sound": [
+     "gabor"
+    ],
+    "smooth": 41.28051293761399,
+    "hold": 5,
+    "alpha": 0.7141456573616773
+   }
+  },
+  "RBF network": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.937,
+   "old_live": 0.5914,
+   "settings": {
+    "sound": [
+     "va",
+     "hog"
+    ],
+    "smooth": 15.877284236296836,
+    "hold": 5,
+    "width": 2.397285343721733,
+    "ridge": 0.06306667861780034
+   }
+  },
+  "Robust soft LVQ": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.938,
+   "old_live": 0.5912,
+   "settings": {
+    "sound": [
+     "va"
+    ],
+    "smooth": 29.59892880624741,
+    "hold": 6,
+    "rate": 0.028149588426834904,
+    "each": 6,
+    "width": 0.7127668625984594
+   }
+  },
+  "CUSUM of squares": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.844,
+   "old_live": 0.5911,
+   "settings": {
+    "votes": 27.202977037923002,
+    "slack": 0.3937597143099954,
+    "new": 2.6411323928776684,
+    "shortest": 41,
+    "again": 14.0108793537803
+   }
+  },
+  "DenStream": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.878,
+   "old_live": 0.5903,
+   "settings": {
+    "eps": 0.7171378663232201,
+    "mu": 9.679346966037665,
+    "fading": 0.0001834829545620072,
+    "smooth": 44.35146046590851,
+    "hold": 10
+   }
+  },
+  "MiniRocket": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.744,
+   "old_live": 0.5894,
+   "settings": {
+    "limit": 2.3641109283651343,
+    "votes": 13.853470904423178,
+    "smooth": 26,
+    "scale": 3.258477292343406,
+    "new": 1.9200619610764915,
+    "shortest": 53,
+    "again": 6.414059457626018
+   }
+  },
+  "RASTA": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.691,
+   "old_live": 0.5893,
+   "settings": {
+    "limit": 0.3533111252256513,
+    "votes": 6.366256537801926,
+    "smooth": 12,
+    "scale": 2.9117495633393684,
+    "new": 1.800022798083526,
+    "shortest": 67,
+    "again": 56.89532287115598
+   }
+  },
+  "Online kernel CUSUM": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.959,
+   "old_live": 0.5887,
+   "settings": {
+    "limit": 0.346176529300565,
+    "width": 1.011184349608918,
+    "new": 2.3382678345482844,
+    "shortest": 76,
+    "again": 12.96501132335666
+   }
+  },
+  "Bayesian change points + pops": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.943,
+   "old_live": 0.5876,
+   "settings": {
+    "chance": 0.0025058700796495494,
+    "evidence": 0.04531021706905241,
+    "memory": 333,
+    "new": 0.7475271927148588,
+    "shortest": 87,
+    "again": 21.196726067803425,
+    "pop": 4.472210849098537
+   }
+  },
+  "Recursive least squares": {
+   "kind": "taught classifier",
+   "source": "own, equals ridge regression",
+   "taught": true,
+   "function_test": 0.949,
+   "old_live": 0.5875,
+   "settings": {
+    "sound": [
+     "rocket"
+    ],
+    "smooth": 15.487965920269621,
+    "hold": 3,
+    "ridge": 0.18268942281532308
+   }
+  },
+  "ECM (evolving clusters)": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.878,
+   "old_live": 0.5867,
+   "settings": {
+    "limit": 2.1330142261629947,
+    "smooth": 11.334151681894376,
+    "hold": 26
+   }
+  },
+  "Complement naive Bayes": {
+   "kind": "taught classifier",
+   "source": "scikit-learn",
+   "taught": true,
+   "function_test": 0.94,
+   "old_live": 0.5863,
+   "settings": {
+    "sound": [
+     "va",
+     "haralick",
+     "gabor",
+     "rocket",
+     "cepstrum",
+     "hog"
+    ],
+    "smooth": 12.463617134632772,
+    "hold": 7,
+    "alpha": 0.03622405211455961
+   }
+  },
+  "Hoeffding tree": {
+   "kind": "taught classifier",
+   "source": "river",
+   "taught": true,
+   "function_test": 0.94,
+   "old_live": 0.585,
+   "settings": {
+    "sound": [
+     "va",
+     "haralick"
+    ],
+    "smooth": 11.228335532005376,
+    "hold": 6,
+    "grace": 21,
+    "delta": 4.469567778459803e-05
+   }
+  },
+  "Vowpal Wabbit": {
+   "kind": "taught classifier",
+   "source": "vowpalwabbit",
+   "taught": true,
+   "function_test": 0.937,
+   "old_live": 0.5849,
+   "settings": {
+    "sound": [
+     "va",
+     "hog"
+    ],
+    "smooth": 12.237457312879641,
+    "hold": 17,
+    "rate": 0.03399916199169396
+   }
+  },
+  "Layers + QDA (taught)": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.958,
+   "old_live": 0.5847,
+   "settings": {
+    "sound": [
+     "va"
+    ],
+    "smooth": 30.0,
+    "limit": 1.2,
+    "votes": 25.0,
+    "smooth_b": 35,
+    "scale": 0.8,
+    "shortest": 40,
+    "pop": 2.5,
+    "shrink": 0.1
+   }
+  },
+  "AR model divergence": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.813,
+   "old_live": 0.5845,
+   "settings": {
+    "limit": 1.6809394386848384,
+    "bias": 0.015911635927634414,
+    "frames": 20,
+    "new": 0.7787252363797722,
+    "shortest": 22,
+    "again": 27.942993451354173
+   }
+  },
+  "EDDM": {
+   "kind": "change detector",
+   "source": "river",
+   "taught": false,
+   "function_test": 0.959,
+   "old_live": 0.5843,
+   "settings": {
+    "beta": 0.5576943493823211,
+    "warm": 8,
+    "times": 1.3166348319737267,
+    "back": 8,
+    "new": 0.7787252363797722,
+    "shortest": 22,
+    "again": 27.942993451354173
+   }
+  },
+  "HOG + pops": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.884,
+   "old_live": 0.5836,
+   "settings": {
+    "limit": 1.5017599913716553,
+    "votes": 11.40564317135916,
+    "smooth": 50,
+    "scale": 1.2730216688613962,
+    "new": 2.2815209017073244,
+    "shortest": 45,
+    "again": 44.72210849098537,
+    "pop": 3.4585521033966904
+   }
+  },
+  "Z-score": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.959,
+   "old_live": 0.5828,
+   "settings": {
+    "limit": 0.9184757359655668,
+    "lag": 130,
+    "influence": 0.11912851485218598,
+    "new": 1.1105936949921924,
+    "shortest": 21,
+    "again": 23.201210783700226
+   }
+  },
+  "ROCKET": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.663,
+   "old_live": 0.5826,
+   "settings": {
+    "limit": 1.4953830396284473,
+    "votes": 5.90865589055002,
+    "smooth": 39,
+    "scale": 2.141389422721896,
+    "new": 0.4869718037734886,
+    "shortest": 24,
+    "again": 10.948997714790433
+   }
+  },
+  "Bernoulli naive Bayes": {
+   "kind": "taught classifier",
+   "source": "river",
+   "taught": true,
+   "function_test": 0.947,
+   "old_live": 0.5824,
+   "settings": {
+    "sound": [
+     "va",
+     "haralick",
+     "gabor",
+     "rocket",
+     "cepstrum",
+     "hog"
+    ],
+    "smooth": 37.83609147945271,
+    "hold": 3,
+    "alpha": 7.750644796341911
+   }
+  },
+  "Spectral contrast": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.934,
+   "old_live": 0.582,
+   "settings": {
+    "limit": 0.3533111252256513,
+    "votes": 6.366256537801926,
+    "smooth": 12,
+    "scale": 2.9117495633393684,
+    "new": 1.800022798083526,
+    "shortest": 67,
+    "again": 56.89532287115598
+   }
+  },
+  "Tamura texture": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.822,
+   "old_live": 0.5816,
+   "settings": {
+    "limit": 2.0233046700508908,
+    "votes": 5.065518677847466,
+    "smooth": 40,
+    "scale": 1.0014128954529968,
+    "new": 1.6304792523857945,
+    "shortest": 76,
+    "again": 9.277260077395558
+   }
+  },
+  "pcStream": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.9,
+   "old_live": 0.5804,
+   "settings": {
+    "radius": 0.6647714884676119,
+    "many": 10,
+    "smooth": 39.14936123087469,
+    "hold": 7
+   }
+  },
+  "LAST tree": {
+   "kind": "taught classifier",
+   "source": "river",
+   "taught": true,
+   "function_test": 0.94,
+   "old_live": 0.5799,
+   "settings": {
+    "sound": [
+     "va",
+     "haralick"
+    ],
+    "smooth": 13.651169963384627,
+    "hold": 4
+   }
+  },
+  "Brain electrode method": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.903,
+   "old_live": 0.5797,
+   "settings": {
+    "limit": 0.3533111252256513,
+    "votes": 6.366256537801926,
+    "smooth": 12,
+    "scale": 2.9117495633393684,
+    "new": 1.800022798083526,
+    "shortest": 67,
+    "again": 56.89532287115598
+   }
+  },
+  "HPStream": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.877,
+   "old_live": 0.5795,
+   "settings": {
+    "radius": 1.098052221469849,
+    "directions": 5,
+    "fading": 0.0001834829545620072,
+    "smooth": 44.35146046590851,
+    "hold": 10
+   }
+  },
+  "ClaSS": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.958,
+   "old_live": 0.5795,
+   "settings": {
+    "score": 0.8930655144115835,
+    "width": 8,
+    "new": 1.2418102825072632,
+    "shortest": 74,
+    "again": 27.213079117446117
+   }
+  },
+  "ART": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.947,
+   "old_live": 0.5786,
+   "settings": {
+    "vigilance": 0.9343478796497369,
+    "learning": 0.013865929918426311,
+    "smooth": 76.1782103440059,
+    "hold": 16
+   }
+  },
+  "Blocks (speaker recognition)": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.939,
+   "old_live": 0.578,
+   "settings": {
+    "proof": 0.6895350858996429,
+    "length": 12,
+    "new": 2.0405211484638,
+    "shortest": 59,
+    "again": 43.43809777725995
+   }
+  },
+  "HDDM (averages)": {
+   "kind": "change detector",
+   "source": "river",
+   "taught": false,
+   "function_test": 0.967,
+   "old_live": 0.5773,
+   "settings": {
+    "conf": 0.0010738052632576034,
+    "times": 1.2742196020053527,
+    "back": 28,
+    "new": 0.37429985822376527,
+    "shortest": 77,
+    "again": 16.02247461146145
+   }
+  },
+  "Histogram naive Bayes": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.943,
+   "old_live": 0.5769,
+   "settings": {
+    "sound": [
+     "va",
+     "haralick"
+    ],
+    "smooth": 62.09944669183468,
+    "hold": 7,
+    "bins": 4
+   }
+  },
+  "Kernel Scan-B (MMD)": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.947,
+   "old_live": 0.5762,
+   "settings": {
+    "limit": 0.2040223277844225,
+    "block": 18,
+    "new": 2.6411323928776684,
+    "shortest": 41,
+    "again": 14.0108793537803
+   }
+  },
+  "Fuzzy c-means (stream)": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.888,
+   "old_live": 0.5761,
+   "settings": {
+    "price": 0.18190696204307705,
+    "fuzzy": 1.8364529251311472,
+    "smooth": 32.72947160523997,
+    "hold": 15
+   }
+  },
+  "Wasserstein distance": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.936,
+   "old_live": 0.5747,
+   "settings": {
+    "limit": 1.088076398108612,
+    "frames": 16,
+    "new": 0.4036895918892134,
+    "shortest": 31,
+    "again": 12.344680305079574
+   }
+  },
+  "Error-correcting tournament": {
+   "kind": "taught classifier",
+   "source": "vowpalwabbit",
+   "taught": true,
+   "function_test": 0.933,
+   "old_live": 0.5731,
+   "settings": {
+    "sound": [
+     "va",
+     "hog"
+    ],
+    "smooth": 13.389038317713158,
+    "hold": 18,
+    "rate": 0.2733465997048468,
+    "error": 3
+   }
+  },
+  "EWMA chart": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.958,
+   "old_live": 0.572,
+   "settings": {
+    "limit": 1.4156889350857076,
+    "frames": 8,
+    "new": 2.0405211484638,
+    "shortest": 59,
+    "again": 43.43809777725995
+   }
+  },
+  "Mixture per class": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.978,
+   "old_live": 0.5707,
+   "settings": {
+    "sound": [
+     "rocket"
+    ],
+    "smooth": 67.49152718342356,
+    "hold": 3,
+    "radius": 1.4900516232497802,
+    "many": 9
+   }
+  },
+  "RS-Hash": {
+   "kind": "anomaly detector",
+   "source": "pysad",
+   "taught": false,
+   "function_test": 0.959,
+   "old_live": 0.5705,
+   "settings": {
+    "votes": 9.003410911000511,
+    "times": 0.9936932283896549,
+    "decay": 0.022059793190137855,
+    "new": 1.1694832768990386,
+    "shortest": 44,
+    "again": 25.34498736348678
+   }
+  },
+  "Dynamic weighted majority": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.941,
+   "old_live": 0.5694,
+   "settings": {
+    "sound": [
+     "va",
+     "haralick"
+    ],
+    "smooth": 11.228335532005376,
+    "hold": 6,
+    "beta": 0.31199259924525524,
+    "period": 17
+   }
+  },
+  "Layers + random features (taught)": {
+   "kind": "hybrid",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.984,
+   "old_live": 0.567,
+   "settings": {
+    "sound": [
+     "rocket"
+    ],
+    "smooth": 60.43179035063552,
+    "limit": 0.968479016161728,
+    "votes": 63.50595215097145,
+    "smooth_b": 61,
+    "scale": 0.4572493856729654,
+    "shortest": 29,
+    "pop": 1.0169062851859747,
+    "neurons": 155,
+    "ridge": 0.3878792621102294,
+    "width": 2.0821277575158494
+   }
+  },
+  "Random ferns": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.935,
+   "old_live": 0.5663,
+   "settings": {
+    "sound": [
+     "va",
+     "haralick"
+    ],
+    "smooth": 11.228335532005376,
+    "hold": 6,
+    "ferns": 16,
+    "depth": 5
+   }
+  },
+  "Second-order perceptron": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.934,
+   "old_live": 0.565,
+   "settings": {
+    "sound": [
+     "va"
+    ],
+    "smooth": 30.0,
+    "hold": 8,
+    "a": 10.0
+   }
+  },
+  "Two-threshold scheme": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.931,
+   "old_live": 0.5638,
+   "settings": {
+    "near": 1.2146796511165328,
+    "far": 1.8742292258595403,
+    "smooth": 10.398456530258006,
+    "hold": 23
+   }
+  },
+  "Dirichlet mixture": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.988,
+   "old_live": 0.5637,
+   "settings": {
+    "alpha": 2.67927513349146,
+    "evidence": 2.191589742009836,
+    "smooth": 26.107025373074872,
+    "hold": 35
+   }
+  },
+  "Hoeffding adaptive tree": {
+   "kind": "taught classifier",
+   "source": "river",
+   "taught": true,
+   "function_test": 0.938,
+   "old_live": 0.5635,
+   "settings": {
+    "sound": [
+     "va",
+     "haralick"
+    ],
+    "smooth": 11.228335532005376,
+    "hold": 6,
+    "grace": 21,
+    "delta": 4.469567778459803e-05
+   }
+  },
+  "PLP": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.953,
+   "old_live": 0.5634,
+   "settings": {
+    "limit": 0.41238627819343604,
+    "votes": 8.623404423434781,
+    "smooth": 23,
+    "scale": 2.848227981513164,
+    "new": 0.37516518593527587,
+    "shortest": 64,
+    "again": 6.348594724873093
+   }
+  },
+  "NEWMA": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.983,
+   "old_live": 0.5633,
+   "settings": {
+    "times": 0.8441008018343044,
+    "fast": 8,
+    "new": 2.0405211484638,
+    "shortest": 59,
+    "again": 43.43809777725995
+   }
+  },
+  "RPCL": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.953,
+   "old_live": 0.5626,
+   "settings": {
+    "learn": 0.07386588167146778,
+    "rival": 0.043593844147586214,
+    "spread": 1.1095983846308637,
+    "smooth": 68.53257594728649,
+    "hold": 6
+   }
+  },
+  "Permutation entropy": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.97,
+   "old_live": 0.5614,
+   "settings": {
+    "limit": 0.3533111252256513,
+    "votes": 6.366256537801926,
+    "smooth": 12,
+    "scale": 2.9117495633393684,
+    "new": 1.800022798083526,
+    "shortest": 67,
+    "again": 56.89532287115598
+   }
+  },
+  "Learn++.NSE": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.941,
+   "old_live": 0.5609,
+   "settings": {
+    "sound": [
+     "va",
+     "haralick"
+    ],
+    "smooth": 50.68600751746637,
+    "hold": 3,
+    "block": 168,
+    "slope": 0.15364092985079617
+   }
+  },
+  "Crest factor and entropy": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.794,
+   "old_live": 0.5595,
+   "settings": {
+    "limit": 0.3533111252256513,
+    "votes": 6.366256537801926,
+    "smooth": 12,
+    "scale": 2.9117495633393684,
+    "new": 1.800022798083526,
+    "shortest": 67,
+    "again": 56.89532287115598
+   }
+  },
+  "ECDD": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.959,
+   "old_live": 0.5592,
+   "settings": {
+    "l": 0.12438177546967016,
+    "limit": 4.491530064777496,
+    "times": 2.799461433983313,
+    "back": 35,
+    "new": 1.4419212885994896,
+    "shortest": 33,
+    "again": 14.811760899939104
+   }
+  },
+  "Random Fourier features": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.984,
+   "old_live": 0.5571,
+   "settings": {
+    "sound": [
+     "gabor"
+    ],
+    "smooth": 34.307734346097995,
+    "hold": 17,
+    "neurons": 159,
+    "ridge": 2.4491024634012084,
+    "width": 1.2609125040651663
+   }
+  },
+  "BOLE": {
+   "kind": "taught classifier",
+   "source": "river",
+   "taught": true,
+   "function_test": 0.93,
+   "old_live": 0.5556,
+   "settings": {
+    "sound": [
+     "rocket"
+    ],
+    "smooth": 38.8905626567685,
+    "hold": 3,
+    "grace": 46,
+    "delta": 0.0031923966566814958,
+    "many": 8
+   }
+  },
+  "DDM": {
+   "kind": "change detector",
+   "source": "river",
+   "taught": false,
+   "function_test": 0.961,
+   "old_live": 0.5547,
+   "settings": {
+    "limit": 3.0,
+    "times": 2.0,
+    "back": 12,
+    "new": 1.0,
+    "shortest": 40,
+    "again": 20.0
+   }
+  },
+  "Mondrian forest (AMF)": {
+   "kind": "taught classifier",
+   "source": "river",
+   "taught": true,
+   "function_test": 0.974,
+   "old_live": 0.5546,
+   "settings": {
+    "sound": [
+     "va",
+     "haralick"
+    ],
+    "smooth": 50.68600751746637,
+    "hold": 3,
+    "many": 8,
+    "step": 0.17520759784129356
+   }
+  },
+  "Forgetron": {
+   "kind": "taught classifier",
+   "source": "own",
+   "taught": true,
+   "function_test": 0.931,
+   "old_live": 0.5538,
+   "settings": {
+    "sound": [
+     "gabor"
+    ],
+    "smooth": 34.307734346097995,
+    "hold": 17,
+    "width": 2.163051563162196,
+    "fade": 0.9847251738784125
+   }
+  },
+  "FOCuS": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.96,
+   "old_live": 0.5535,
+   "settings": {
+    "limit": 1.9166820910867233,
+    "inside": 0.20831585813978815,
+    "new": 2.0405211484638,
+    "shortest": 59,
+    "again": 43.43809777725995
+   }
+  },
+  "QDA (online)": {
+   "kind": "taught classifier",
+   "source": "own, equals scikit-learn",
+   "taught": true,
+   "function_test": 0.93,
+   "old_live": 0.5515,
+   "settings": {
+    "sound": [
+     "va"
+    ],
+    "smooth": 52.88036943657659,
+    "hold": 7,
+    "shrink": 0.14953023074568128
+   }
+  },
+  "Adaptive random forest": {
+   "kind": "taught classifier",
+   "source": "river",
+   "taught": true,
+   "function_test": 0.97,
+   "old_live": 0.5505,
+   "settings": {
+    "sound": [
+     "va",
+     "haralick",
+     "gabor",
+     "rocket",
+     "cepstrum",
+     "hog"
+    ],
+    "smooth": 14.267462344813957,
+    "hold": 5,
+    "many": 9,
+    "grace": 48
+   }
+  },
+  "Growing Neural Gas": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.872,
+   "old_live": 0.548,
+   "settings": {
+    "radius": 2.930539980855602,
+    "age": 20,
+    "smooth": 15.439545331309105,
+    "hold": 7
+   }
+  },
+  "Kalman innovation test": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.956,
+   "old_live": 0.5474,
+   "settings": {
+    "limit": 1.876800165428792,
+    "frames": 6,
+    "drift": 0.016188405586835344,
+    "new": 0.41238627819343604,
+    "shortest": 26,
+    "again": 12.499461219680327
+   }
+  },
+  "Half-space trees": {
+   "kind": "anomaly detector",
+   "source": "river",
+   "taught": false,
+   "function_test": 0.919,
+   "old_live": 0.5424,
+   "settings": {
+    "votes": 6.35509690301567,
+    "times": 1.0012552839474658,
+    "window": 35,
+    "new": 0.5850579188020993,
+    "shortest": 47,
+    "again": 14.510726123802446
+   }
+  },
+  "D-Stream": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.94,
+   "old_live": 0.5421,
+   "settings": {
+    "width": 0.5844801655029374,
+    "dense": 0.5431519874758877,
+    "fading": 0.004626362841475586,
+    "smooth": 50.436573009011134,
+    "hold": 43
+   }
+  },
+  "StreamKM++": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.945,
+   "old_live": 0.5412,
+   "settings": {
+    "price": 0.14770319740236923,
+    "smooth": 50.02679639507616,
+    "hold": 16
+   }
+  },
+  "STEPD": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.974,
+   "old_live": 0.5379,
+   "settings": {
+    "window": 11,
+    "limit": 1.7534404965088122,
+    "times": 1.1341953038322359,
+    "back": 27,
+    "new": 1.800022798083526,
+    "shortest": 67,
+    "again": 56.89532287115598
+   }
+  },
+  "OS-ELM": {
+   "kind": "taught classifier",
+   "source": "own, equals batch solution",
+   "taught": true,
+   "function_test": 0.97,
+   "old_live": 0.5374,
+   "settings": {
+    "sound": [
+     "gabor"
+    ],
+    "smooth": 41.28051293761399,
+    "hold": 5,
+    "neurons": 48,
+    "ridge": 6.17340520407431,
+    "steep": 0.3506478825565999
+   }
+  },
+  "Adaptive filter (RLS)": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.959,
+   "old_live": 0.5361,
+   "settings": {
+    "votes": 43.40817227414313,
+    "times": 1.5644852424298181,
+    "forget": 0.034100394766584496,
+    "new": 1.1439159811012518,
+    "shortest": 68,
+    "again": 27.94712314850861
+   }
+  },
+  "Robust random cut forest": {
+   "kind": "anomaly detector",
+   "source": "pysad",
+   "taught": false,
+   "function_test": 0.952,
+   "old_live": 0.5349,
+   "settings": {
+    "votes": 8.551254385480755,
+    "times": 2.1821822841070144,
+    "size": 29,
+    "new": 2.6411323928776684,
+    "shortest": 41,
+    "again": 14.0108793537803
+   }
+  },
+  "CUSUM": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.95,
+   "old_live": 0.5338,
+   "settings": {
+    "limit": 1.3496761705386788,
+    "votes": 10.091680313665945,
+    "smooth": 27,
+    "scale": 0.9539720092604043,
+    "new": 0.43260430641552067,
+    "shortest": 23,
+    "again": 25.542805037139097
+   }
+  },
+  "DBSTREAM": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.803,
+   "old_live": 0.5296,
+   "settings": {
+    "radius": 0.5785803182208378,
+    "shared": 0.11590466517038381,
+    "fading": 0.00010970213817508292,
+    "smooth": 56.05410725860754,
+    "hold": 5
+   }
+  },
+  "Recurrence (RQA)": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.67,
+   "old_live": 0.5286,
+   "settings": {
+    "limit": 0.3135555216581985,
+    "votes": 11.537249041665893,
+    "smooth": 38,
+    "scale": 1.0402763531533952,
+    "new": 1.2449063543860692,
+    "shortest": 36,
+    "again": 7.001177264058099
+   }
+  },
+  "Dirichlet particle filter": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.938,
+   "old_live": 0.521,
+   "settings": {
+    "alpha": 0.010042331099589748,
+    "evidence": 3.0497099914927417,
+    "stay": 2.1589654903233804,
+    "smooth": 18.561468474709265,
+    "hold": 38
+   }
+  },
+  "One-class SVM": {
+   "kind": "anomaly detector",
+   "source": "river",
+   "taught": false,
+   "function_test": 0.864,
+   "old_live": 0.516,
+   "settings": {
+    "votes": 61.73856412077639,
+    "times": 3.7066548889840067,
+    "nu": 0.562772765495338,
+    "new": 1.8892081869380906,
+    "shortest": 38,
+    "again": 34.777827848699616
+   }
+  },
+  "Leader clustering": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.844,
+   "old_live": 0.5138,
+   "settings": {
+    "radius": 4.573990276587757,
+    "smooth": 29.59892880624741,
+    "hold": 14
+   }
+  },
+  "Spectral shape": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.985,
+   "old_live": 0.5079,
+   "settings": {
+    "limit": 0.3533111252256513,
+    "votes": 6.366256537801926,
+    "smooth": 12,
+    "scale": 2.9117495633393684,
+    "new": 1.800022798083526,
+    "shortest": 67,
+    "again": 56.89532287115598
+   }
+  },
+  "Cepstrum (MFCC)": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.941,
+   "old_live": 0.5045,
+   "settings": {
+    "limit": 0.3533111252256513,
+    "votes": 6.366256537801926,
+    "smooth": 12,
+    "scale": 2.9117495633393684,
+    "new": 1.800022798083526,
+    "shortest": 67,
+    "again": 56.89532287115598
+   }
+  },
+  "Band levels": {
+   "kind": "sound description + CUSUM",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.95,
+   "old_live": 0.4948,
+   "settings": {
+    "limit": 0.41238627819343604,
+    "votes": 8.623404423434781,
+    "smooth": 23,
+    "scale": 2.848227981513164,
+    "new": 0.37516518593527587,
+    "shortest": 64,
+    "again": 6.348594724873093
+   }
+  },
+  "Switching Kalman (IMM)": {
+   "kind": "change detector",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.959,
+   "old_live": 0.4777,
+   "settings": {
+    "sure": 0.4450030612164019,
+    "jump": 1.6400175849235503,
+    "chance": 0.0016098224702211657,
+    "new": 2.106347042161465,
+    "shortest": 53,
+    "again": 10.470282114016538
+   }
+  },
+  "Spherical k-means": {
+   "kind": "stream clustering",
+   "source": "own",
+   "taught": false,
+   "function_test": 0.951,
+   "old_live": 0.3924,
+   "settings": {
+    "cos": 0.9232752514188876,
+    "rate": 0.04655526600643834,
+    "smooth": 46.51805376464823,
+    "hold": 6
+   }
+  }
+ }
+}

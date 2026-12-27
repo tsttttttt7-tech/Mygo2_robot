@@ -52,6 +52,7 @@ class TextureFeatures:
         self._weights = np.zeros(LAST)
         self._sum, self._weight = np.zeros(size), 0.0
         self._frame = 0
+        self.described = np.zeros(len(PAIRS) * 7)
 
     def step(self, levels, weight, quiet):
         """One frame. levels: gated band levels (dB), None = nobody listened. weight: how
@@ -67,7 +68,8 @@ class TextureFeatures:
         if self._frame == 0:
             self._grey[:] = grey
         self._remember(max(weight, SILENT))
-        x = (self._describe(self._sum / self._weight) - self._mean) @ self._to
+        self.described = self._describe(self._sum / self._weight)     # all 28
+        x = (self.described - self._mean) @ self._to
         return np.clip(x, self._low, self._high)
 
     def _remember(self, weight):

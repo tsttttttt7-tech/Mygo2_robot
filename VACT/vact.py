@@ -43,6 +43,11 @@ class VactEars:
     def reset(self):
         self._texture.reset()
 
+    @property
+    def described(self):
+        """All 28 numbers of the newest texture (for known_tissues.py)."""
+        return self._texture.described
+
     def step(self, levels, weight, quiet):
         """levels: gated band levels, None = nobody listened. weight: how much was heard.
         quiet: usual level of every band while it is quiet."""
