@@ -3,6 +3,8 @@ finder, clusterer or classifier that cannot reach 80 points with ANY of its sett
 Not left out, although some stay below 80: methods whose point is WHAT they listen to (sound descriptions, pops, force, needle events). The artificial
 sounds have no force and no real needle crackle, so this test says little about them. Their value is noted in frozen.json ("function_test")."""
 import extra; from extra import *
+if "niche" in sys.argv: import registry2; sys.argv.remove("niche"); ONLY = registry2.NEWONES
+else: ONLY = None
 from scipy.signal import butter, sosfilt
 def material(m, n, r):
     lo, hi, amp, rate, even = {"soft": (120, 500, .05, 3, .3), "dry": (900, 3000, .035, 40, .9), "wet": (3500, 9000, .03, 12, .1)}[m]; x = sosfilt(butter(2, [lo, hi], "bp", fs=RATE, output="sos"), r.randn(n + 4000))[4000:]; x /= x.std(); e = np.interp(np.arange(n), np.arange(0, n + 2000, 2000), r.randn(len(np.arange(0, n + 2000, 2000)))); x *= np.exp(even * e)
@@ -30,7 +32,7 @@ def work(name):
         return name, best[0], time.time() - t0, ""
     except Exception as e: import traceback; return name, best[0], time.time() - t0, traceback.format_exc()[-500:]
 if __name__ == "__main__":
-    KS = prepare(); print("contact heard", [round(float((truth(traces()[k])[0] > 0)[traces()[k].contact_live].sum() / (truth(traces()[k])[0] > 0).sum()), 2) for k in KS]); names = [n for n in P if len(sys.argv) < 2 or any(a.lower() in n.lower() for a in sys.argv[1:])]
+    KS = prepare(); print("contact heard", [round(float((truth(traces()[k])[0] > 0)[traces()[k].contact_live].sum() / (truth(traces()[k])[0] > 0).sum()), 2) for k in KS]); names = [n for n in (ONLY or P) if len(sys.argv) < 2 or any(a.lower() in n.lower() for a in sys.argv[1:])]
     from concurrent.futures import ProcessPoolExecutor, as_completed; import multiprocessing as mp; res = {}
     with ProcessPoolExecutor(4, mp_context=mp.get_context("fork")) as pool:
         for j in as_completed([pool.submit(work, n) for n in names]):

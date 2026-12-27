@@ -1,13 +1,15 @@
 """All candidates, the same 24 tries each, on the 45 marked old sessions. Everything is kept; settings are chosen later, never with the judged recording."""
 from registry import *
 import time
+if "niche" in sys.argv: import registry2; sys.argv.remove("niche"); ONLY = registry2.NEWONES
+else: ONLY = None
 OUT2 = os.path.join(CACHE2, "tries"); os.makedirs(OUT2, exist_ok=True)
 def safe(n): return "".join(c if c.isalnum() else "_" for c in n)
 def work(job):
     n, p = job; load(); qs = draw(P[n]["space"])[p::4]; ks = [k for k, t in enumerate(traces()[:57]) if t.parts]; t0 = time.time(); a = np.array([[marks(traces()[k], *P[n]["make"](q, k)) for k in ks] for q in qs]); return n, p, a, time.time() - t0
 if __name__ == "__main__":
     from concurrent.futures import ProcessPoolExecutor, as_completed; import multiprocessing as mp
-    load(); names = [n for n in P if not os.path.exists(f"{OUT2}/{safe(n)}.pkl") and (len(sys.argv) < 2 or n in sys.argv[1:])]; ks = [k for k, t in enumerate(traces()[:57]) if t.parts]; recs = [traces()[k].recs for k in ks]; real = np.array([traces()[k].kind == "real" for k in ks]); got = {}; r_ = np.random.RandomState(0)
+    load(); names = [n for n in (ONLY or P) if not os.path.exists(f"{OUT2}/{safe(n)}.pkl") and (len(sys.argv) < 2 or n in sys.argv[1:])]; ks = [k for k, t in enumerate(traces()[:57]) if t.parts]; recs = [traces()[k].recs for k in ks]; real = np.array([traces()[k].kind == "real" for k in ks]); got = {}; r_ = np.random.RandomState(0)
     for k in range(57):                                          # everything compiled and cached before the fork
         for q in SETS: sets(q, k)
     with ProcessPoolExecutor(4, mp_context=mp.get_context("fork")) as pool:

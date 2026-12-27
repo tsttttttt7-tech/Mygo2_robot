@@ -1,0 +1,304 @@
+﻿place,method,niche_method_tested_now,kind,needs_marked_examples,score_percent,old_live_percent,new_live_percent,place_from_90,place_to_90,ms_per_10ms_frame,source_of_the_code,what_it_does
+1,VACT 2,,hybrid,yes,79.578417,78.585879,80.570954,1,8,,own,VACT with a library of taught tissues and a self-test
+2,VACT without marks,,hybrid,no,76.081650,78.585879,73.577422,1,10,0.312,own,"VACT 1: texture, color and pops find borders, whole layers are compared, second look at every pause"
+3,Wavelet packets + pops,,hybrid,no,72.686894,76.602164,68.771624,3,43,0.014,own,energy in the branches of a wavelet tree; or a pop
+4,Kuiper test + pops,yes,hybrid,no,72.100338,73.931618,70.269057,3,57,0.011,own,Kuiper test (1960): largest distance above plus largest distance below; or a pop
+5,OCDD (one-class judge) + pops,yes,hybrid,no,71.860508,72.699808,71.021208,4,41,0.054,own,OCDD (Gozuacik & Can 2021): a one-class judge learns the old frames; the share of new frames it rejects; or a pop
+6,SPOT (extreme values) + pops,yes,hybrid,no,71.477730,73.477463,69.477998,4,68,0.017,own,"SPOT (Siffer 2017): extreme value theory says how strange ""too strange"" is; or a pop"
+7,Trigg's tracking signal + pops,yes,hybrid,no,71.241690,73.498432,68.984948,3,69,0.024,own,Trigg's tracking signal (1964): the smoothed error divided by the smoothed size of the error; or a pop
+8,Probabilistic neural net,,taught classifier,yes,71.185800,65.675398,76.696201,2,62,0.004,own,a bump on every stored example
+9,Scattering transform + pops,,hybrid,no,70.716710,71.559664,69.873757,3,95,0.023,own,wavelets of the wavelet picture: how fast does each band flicker?; or a pop
+10,Kernel Scan-B (MMD) + pops,,hybrid,no,70.537841,76.281198,64.794484,3,93,0.007,own,kernel distance between old and new; or a pop
+11,Data depth chart + pops,yes,hybrid,no,70.511297,72.973204,68.049391,6,85,0.027,own,Data depth chart (Liu 1995): how deep inside the cloud of old frames is the new one? (random projections); or a pop
+12,Cepstrum (MFCC) + pops,,hybrid,no,70.328027,71.883211,68.772843,6,77,0.014,own,"the shape of the spectrum, as in speech recognition; or a pop"
+13,Nearest class mean,,taught classifier,yes,70.035074,65.624838,74.445311,4,74,0.003,own,every tissue = the average of its examples; the nearest average wins
+14,Only the pops,,change detector,no,70.029617,67.666926,72.392309,4,114,0.006,the app VA,a border is where the needle breaks through
+15,Kurtosis picker (PAI-K) + pops,yes,hybrid,no,70.023553,75.047342,64.999764,6,92,0.045,own,"PAI-K (Saragiotis 2002, earthquakes): the kurtosis of the last 0.4 s jumps when something begins; or a pop"
+16,k nearest neighbours,,taught classifier,yes,69.847901,59.564417,80.131385,4,82,0.012,river,asks the most similar stored examples
+17,Layers + kNN (taught),,hybrid,yes,69.576942,71.812742,67.341142,7,68,0.047,own,"borders by texture and pops, then kNN names the whole layer"
+18,Layers + nearest mean (taught),,hybrid,yes,69.533716,64.237199,74.830234,4,96,0.022,own,"borders by texture and pops, then nearest mean names the whole layer"
+19,LBP,,sound description + CUSUM,no,69.375912,60.292256,78.459568,4,101,0.032,own,local binary patterns: is a point brighter than its neighbours?
+20,One against one,,taught classifier,yes,69.206548,64.461385,73.951710,4,103,0.003,river,one linear judge per pair of tissues
+21,LBP + pops,,hybrid,no,69.112468,66.138069,72.086866,6,101,0.014,own,local binary patterns: is a point brighter than its neighbours?; or a pop
+22,Haralick + pops,,hybrid,no,69.086440,65.782195,72.390684,5,130,0.013,own,"which grey levels stand next to each other? contrast, evenness, disorder ...; or a pop"
+23,Stacking,,taught classifier,yes,69.018618,61.305579,76.731658,5,108,0.014,river,one learner judges the answers of three others
+24,ILVQ,,taught classifier,yes,68.738543,65.424345,72.052742,6,98,0.004,own,LVQ that founds prototypes itself
+25,Vowpal Wabbit neural,,taught classifier,yes,68.645420,65.103651,72.187189,8,87,0.005,vowpalwabbit,the same with a small hidden layer
+26,k-means (taught start),,hybrid,yes,68.612829,67.219370,70.006288,5,114,0.004,own,"centers begin at the taught averages, then follow the live sound"
+27,SPLL + pops,yes,hybrid,no,68.461033,67.937167,68.984899,9,127,0.033,own,SPLL (Kuncheva 2013): the old frames as three clouds; how far are the new ones from the nearest cloud?; or a pop
+28,Subspace tracking (Oja) + pops,,hybrid,no,68.453158,65.981396,70.924920,16,97,0.018,own,the sound leaves the directions known so far; or a pop
+29,ROCKET + pops,,hybrid,no,68.451848,75.588164,61.315532,16,99,0.015,own,48 random filters slide over the wavelet picture; or a pop
+30,Spectral flux + pops,,hybrid,no,68.373724,67.269451,69.477998,8,144,0.011,own,how much the spectrum has changed since the last moment; or a pop
+31,MOSUM + pops,yes,hybrid,no,68.326793,68.357690,68.295896,6,128,0.008,own,MOSUM (Bauer & Hackl 1978): the sum over the newest b frames leaves its corridor; or a pop
+32,ADWIN boosting,,taught classifier,yes,68.301586,61.792441,74.810731,8,118,0.005,river,boosting with drift alarms
+33,MiniRocket + pops,,hybrid,no,68.177278,68.593502,67.761053,10,115,0.013,own,fixed small filters with many thresholds on the wavelet picture; or a pop
+34,Recurrence (RQA) + pops,,hybrid,no,67.931880,67.664332,68.199427,14,117,0.016,own,"how often, and for how long, does a state come back?; or a pop"
+35,High-frequency content + pops,yes,hybrid,no,67.881955,73.541925,62.221986,12,136,0.055,own,High-frequency content (Masri 1996): loudness weighted with the pitch; or a pop
+36,Bag of sounds + pops,,hybrid,no,67.689070,68.971795,66.406346,11,135,0.013,own,Bag of sounds (codebook); or a pop
+37,"HMM, many paths + pops",,hybrid,no,67.628025,68.329146,66.926905,13,125,0.005,own,the same with pops
+38,Tamura texture + pops,,hybrid,no,67.403169,67.315348,67.490990,8,153,0.014,own,"coarseness, contrast and direction of the picture, as people see it; or a pop"
+39,STA/LTA (earthquakes),,change detector,no,67.350601,65.235198,69.466005,18,121,0.013,own,short average against long average
+40,Layers + ridge (taught),,hybrid,yes,67.311875,64.579572,70.044179,10,149,0.026,own,"borders by texture and pops, then ridge names the whole layer"
+41,Softmax regression (SGD),,taught classifier,yes,67.284086,63.121314,71.446858,14,119,0.003,river,"linear, one step downhill per example"
+42,High-frequency content,yes,change detector,no,67.271002,71.974923,62.567081,13,143,0.040,own,High-frequency content (Masri 1996): loudness weighted with the pitch
+43,Hoeffding tree,,taught classifier,yes,67.213732,58.503633,75.923831,12,138,0.003,river,decision tree that grows with the stream
+44,LDA (self-training),,hybrid,yes,67.081125,71.592962,62.569288,17,116,0.004,own,"taught, then it goes on learning from its own sure answers"
+45,ADWIN bagging,,taught classifier,yes,67.022941,59.905202,74.140680,13,153,0.004,river,"bagging, trees are renewed on alarm"
+46,Acoustic emission hits + pops,,hybrid,no,67.022447,71.184970,62.859924,10,160,0.013,own,"hits, their length, strength and rate, as in material testing; or a pop"
+47,OCDD (one-class judge),yes,change detector,no,67.013531,62.214104,71.812959,21,122,0.040,own,OCDD (Gozuacik & Can 2021): a one-class judge learns the old frames; the share of new frames it rejects
+48,Trigg's tracking signal,yes,change detector,no,67.001442,64.593812,69.409072,21,123,0.008,own,Trigg's tracking signal (1964): the smoothed error divided by the smoothed size of the error.
+49,Online bagging,,taught classifier,yes,66.964288,59.787896,74.140680,13,151,0.004,river,"many trees, each hears another mixture"
+50,SPLL,yes,change detector,no,66.802089,65.901004,67.703174,10,176,0.017,own,SPLL (Kuncheva 2013): the old frames as three clouds; how far are the new ones from the nearest cloud?
+51,LVQ1,,taught classifier,yes,66.696974,63.474657,69.919291,13,150,0.004,own,"a few prototypes per tissue, pulled and pushed"
+52,Passive-aggressive (PA-II),,taught classifier,yes,66.566729,62.335794,70.797663,18,158,0.003,river,"no change if right, otherwise just enough"
+53,Gaussian naive Bayes,,taught classifier,yes,66.559087,61.490210,71.627965,17,150,0.011,river,every number is judged by itself with a Gauss curve
+54,Neural network (online),,taught classifier,yes,66.429985,62.229734,70.630236,14,162,0.003,own,"one hidden layer, trained example by example"
+55,Bayesian change points,,change detector,no,66.414930,64.792242,68.037619,15,151,0.051,own,since when has this layer been going on?
+56,VA,,hybrid,no,66.377994,67.360179,65.395808,19,152,0.180,the app VA,"the app's old standard: force and sound for the contact, likelihood ratio and pops for the borders, all layers grouped again at every pause"
+57,Averaged SGD,,taught classifier,yes,66.370130,61.945648,70.794612,21,148,0.010,scikit-learn,linear; the average of all steps is used
+58,Layers + neural network (taught),,hybrid,yes,66.284740,62.536666,70.032815,17,168,0.018,own,"borders by texture and pops, then neural network names the whole layer"
+59,Fuzzy ARTMAP,,taught classifier,yes,66.278067,64.015596,68.540538,17,160,0.005,own,growing boxes with vigilance
+60,ALMMo-0,,taught classifier,yes,66.147275,59.851020,72.443530,17,167,0.020,own,clouds of data around prototypes
+61,Bag of sounds (codebook),,sound description + CUSUM,no,66.047853,63.434328,68.661378,17,170,0.013,own,bag of sounds: which of 24 fixed typical sounds were heard how often in the last 0.4 s? (codebook from the recordings without marks)
+62,Layers + QDA (taught),,hybrid,yes,65.996263,58.471681,73.520845,17,170,0.020,own,"borders by texture and pops, then QDA names the whole layer"
+63,ALMA,,taught classifier,yes,65.988983,59.155669,72.822297,35,133,0.003,river,approximates the widest margin step by step
+64,NORMA (kernel SVM),,taught classifier,yes,65.892760,61.515762,70.269759,26,160,0.004,own,support vector machine that learns online
+65,Hotelling T2 chart,,change detector,no,65.869653,68.189070,63.550236,17,171,0.011,own,"distance from the layer so far, all numbers together"
+66,SAM-kNN,,taught classifier,yes,65.760979,63.625666,67.896292,28,159,0.007,own,neighbours from a short and a long memory
+67,Tamura texture,,sound description + CUSUM,no,65.663391,58.161147,73.165635,20,188,0.013,own,"coarseness, contrast and direction of the picture, as people see it"
+68,Mondrian forest (AMF),,taught classifier,yes,65.636819,55.462181,75.811457,27,176,0.004,river,"random trees, all depths averaged"
+69,Modified Huber,,taught classifier,yes,65.603254,67.082955,64.123554,22,186,0.010,scikit-learn,"like SVM, but wild examples count less"
+70,MOSUM,yes,change detector,no,65.580967,67.176067,63.985867,12,185,0.008,own,MOSUM (Bauer & Hackl 1978): the sum over the newest b frames leaves its corridor.
+71,VA + picture features,,hybrid,no,65.534397,72.913161,58.155633,34,143,0.203,the app VA,VA with the texture numbers of ROCKET added to its 7 color numbers
+72,Mixture per class,,taught classifier,yes,65.472701,57.066188,73.879213,26,170,0.005,own,"several Gauss curves per tissue, founded when needed"
+73,Error-correcting tournament,,taught classifier,yes,65.372260,57.306702,73.437818,27,193,0.004,vowpalwabbit,tissues play a tournament
+74,Frequency-sensitive learning,,stream clustering,no,65.343816,67.481014,63.206617,34,152,0.004,own,Frequency-sensitive competitive learning (Ahalt 1990): who wins often is handicapped
+75,Projectron,,taught classifier,yes,65.325873,65.613354,65.038392,27,173,0.003,own,kernel perceptron with projection
+76,Output codes,,taught classifier,yes,65.281379,62.469042,68.093716,23,184,0.003,river,every tissue gets a binary code
+77,Complement naive Bayes,,taught classifier,yes,65.247713,58.630835,71.864592,30,170,0.008,scikit-learn,judges by how badly a sound fits to all other tissues
+78,Bhattacharyya distance,,change detector,no,65.200161,64.101163,66.299159,36,149,0.011,own,overlap of two Gauss curves: newest sounds and layer
+79,Bayesian probit,,taught classifier,yes,65.189689,59.296200,71.083178,33,192,0.003,own,"linear, every weight is a Gauss curve"
+80,MIRA,,taught classifier,yes,65.188440,63.541512,66.835369,33,163,0.003,own,smallest change that puts the right tissue ahead by a margin
+81,Kuiper test,yes,change detector,no,65.038346,64.941963,65.134728,26,193,0.011,own,Kuiper test (1960): largest distance above plus largest distance below
+82,Histogram naive Bayes,,taught classifier,yes,64.987635,57.689285,72.285986,27,180,0.004,own,every number is judged by itself with a histogram
+83,Bernoulli naive Bayes,,taught classifier,yes,64.976689,58.242974,71.710404,34,182,0.012,river,only asks: is every number above or below its average?
+84,AROW,,taught classifier,yes,64.892763,64.781679,65.003847,37,177,0.003,own,knows how sure it is of every weight
+85,Extremely fast decision tree,,taught classifier,yes,64.873629,59.297985,70.449274,28,202,0.004,river,tree that corrects its splits
+86,eClass0 (fuzzy rules),,taught classifier,yes,64.856463,64.525801,65.187124,25,193,0.006,own,evolving fuzzy rules
+87,LAST tree,,taught classifier,yes,64.817409,57.988418,71.646401,34,197,0.005,river,tree that splits when a change detector fires
+88,Leveraging bagging,,taught classifier,yes,64.664327,61.982172,67.346483,36,189,0.004,river,bagging with stronger mixing
+89,Hedge (five experts),,taught classifier,yes,64.651091,62.457037,66.845144,27,205,0.012,own,"five different learners, weighted by their mistakes"
+90,"HMM, many paths",,Markov model,no,64.636394,64.988121,64.284668,48,161,0.006,own,several explanations are kept until later
+91,Robust soft LVQ,,taught classifier,yes,64.545750,59.119425,69.972075,44,174,0.004,own,LVQ as a mixture of probabilities
+92,LSDD + pops,yes,hybrid,no,64.508547,69.948037,59.069057,27,188,0.009,own,LSDD (Bu 2016): least-squares fit of the density difference with Gauss bells; or a pop
+93,MCUSUM (Crosier),,change detector,no,64.485786,68.889205,60.082366,36,167,0.008,own,CUSUM for many numbers at once
+94,QDA (online),,taught classifier,yes,64.485780,55.153152,73.818407,35,204,0.003,"own, equals scikit-learn","Gauss curve per tissue, each with its own shape"
+95,EDMStream,,stream clustering,no,64.474934,63.030987,65.918880,25,200,0.014,own,peaks of the density
+96,Layers + naive Bayes (taught),,hybrid,yes,64.452699,63.804276,65.101122,36,181,0.019,own,"borders by texture and pops, then naive Bayes names the whole layer"
+97,Hoeffding adaptive tree,,taught classifier,yes,64.440739,56.346289,72.535188,39,213,0.005,river,tree that replaces old branches
+98,SPOT (extreme values),yes,change detector,no,64.390429,66.030784,62.750074,31,195,0.020,own,"SPOT (Siffer 2017): extreme value theory says how strange ""too strange"" is."
+99,Gaussian ART,yes,stream clustering,no,64.368186,63.705117,65.031254,55,174,0.006,own,Gaussian ART (Williamson 1996): resonance with Gauss clouds; a sound that no cloud expects founds a new one
+100,E-Stream,yes,stream clustering,no,64.364652,63.781832,64.947473,35,203,0.006,own,"E-Stream (Udommanetanakit 2007): clusters appear, fade, merge and vanish"
+101,Data depth chart,yes,change detector,no,64.348877,67.661729,61.036026,27,205,0.035,own,Data depth chart (Liu 1995): how deep inside the cloud of old frames is the new one? (random projections).
+102,LSDD,yes,change detector,no,64.240186,67.758385,60.721988,25,203,0.008,own,LSDD (Bu 2016): least-squares fit of the density difference with Gauss bells
+103,Kurtosis picker (PAI-K),yes,change detector,no,64.143425,69.860069,58.426781,39,199,0.047,own,"PAI-K (Saragiotis 2002, earthquakes): the kurtosis of the last 0.4 s jumps when something begins"
+104,Dynamic weighted majority,,taught classifier,yes,64.026099,56.944449,71.107750,50,201,0.009,own,learners that err lose their vote
+105,Kernel RLS,,taught classifier,yes,63.967927,62.996788,64.939067,38,209,0.004,own,exact kernel regression on a small dictionary
+106,CUSUM + picture features,,hybrid,no,63.965843,61.373093,66.558592,37,183,0.013,own,CUSUM on color and ROCKET numbers together
+107,CEDAS,,stream clustering,no,63.952299,62.788688,65.115910,49,192,0.021,own,summaries joined to a graph
+108,Streaming random patches,,taught classifier,yes,63.927791,60.674467,67.181116,60,167,0.004,river,trees on random parts of numbers and examples
+109,Online Newton step,,taught classifier,yes,63.909967,62.537584,65.282350,46,211,0.003,own,"linear, uses the curvature of the error"
+110,Learn++.NSE,,taught classifier,yes,63.864565,56.093668,71.635462,49,215,0.013,own,one learner per block of time
+111,BIRCH,,stream clustering,no,63.788330,67.617858,59.958803,58,163,0.035,own,a tree of small summaries
+112,Soft confidence-weighted,,taught classifier,yes,63.743596,63.267125,64.220066,33,212,0.003,own,"changes unsure weights more, bounded"
+113,Online LODA,,anomaly detector,no,63.694453,61.578928,65.809977,35,207,0.060,pysad,random one-dimensional histograms: is this sound rare?
+114,Perceptron,,taught classifier,yes,63.572366,63.601012,63.543721,44,230,0.003,river,the oldest: learns only from mistakes (1958)
+115,Hyperdimensional computing,,taught classifier,yes,63.563319,61.544108,65.582530,51,191,0.007,own,"very long random codes, added up"
+116,Random ferns,,taught classifier,yes,63.556369,56.632258,70.480480,45,225,0.004,own,groups of random yes/no questions with a table
+117,Online AdaBoost,,taught classifier,yes,63.551731,60.237083,66.866379,24,216,0.005,river,the next tree learns from the mistakes of the last
+118,RDDM,,change detector,no,63.508267,64.620872,62.395662,34,207,0.009,own,DDM that forgets old errors
+119,KL2 (Siegler),yes,change detector,no,63.438973,64.622822,62.255124,45,219,0.008,own,"KL2 (Siegler 1997, broadcast news): symmetric Kullback-Leibler distance of two Gauss curves per direction"
+120,Gabor filters,,sound description + CUSUM,no,63.416973,62.216289,64.617656,30,235,0.013,own,waves of several directions and widths laid over the picture
+121,LDA (online),,taught classifier,yes,63.318826,62.913034,63.724619,60,207,0.003,"own, equals scikit-learn","Gauss curve per tissue, the same shape for all, updated with every example"
+122,StrAP (affinity),,stream clustering,no,63.232358,64.993034,61.471683,54,195,0.024,own,messages between moments choose the examples
+123,Wavelet packets,,sound description + CUSUM,no,63.171634,67.127758,59.215511,37,224,0.013,own,energy in the branches of a wavelet tree
+124,HMM (taught),,hybrid,yes,63.167113,62.286023,64.048204,49,236,0.004,own,taught Gauss curves in a hidden Markov model
+125,Adaptive random forest,,taught classifier,yes,63.024720,55.048500,71.000940,57,222,0.005,river,many trees with drift alarms
+126,Energy distance,,change detector,no,62.985555,66.246615,59.724495,34,228,0.008,own,energy distance between the newest sounds and the layer
+127,Logistic regression (FTRL),,taught classifier,yes,62.963433,60.598719,65.328147,61,212,0.003,river,"linear, Google's follow-the-regularized-leader"
+128,Logistic regression (Adam),,taught classifier,yes,62.956327,59.972335,65.940320,77,199,0.003,river,"linear, step size adapts itself"
+129,GRLVQ,,taught classifier,yes,62.819011,59.434030,66.203991,56,240,0.004,own,LVQ that learns which numbers matter
+130,DenStream,,stream clustering,no,62.764905,59.032191,66.497618,59,224,0.018,own,dense groups of fading summaries
+131,Linear SVM (Pegasos type),,taught classifier,yes,62.701585,60.754668,64.648501,53,244,0.010,scikit-learn,"widest margin between the tissues, one step per example"
+132,Gaussian mixture,,stream clustering,no,62.659356,61.898367,63.420345,70,225,0.007,own,centres with a width of their own
+133,Online kernel CUSUM,,change detector,no,62.545998,58.870103,66.221892,61,219,0.021,own,"kernel distance, summed up as votes"
+134,HDDM (weighted),,change detector,no,62.526166,68.773369,56.278963,63,206,0.014,river,the same with weighted averages: new values count more
+135,Layers + LDA (taught),,hybrid,yes,62.466524,61.573995,63.359052,65,232,0.016,own,"borders by texture and pops, then LDA names the whole layer"
+136,D-Markov machine,yes,change detector,no,62.444685,65.412229,59.477142,57,220,0.009,own,"D-Markov machine (Ray 2004, machine faults): which sound follows which? The tables of old and new are compared"
+137,Text prediction (PPM),yes,change detector,no,62.429816,66.887213,57.972419,21,265,0.008,own,"Text prediction (PPM, Cleary & Witten 1984): the sound as text; how surprising is the next letter?"
+138,Vowpal Wabbit,,taught classifier,yes,62.397088,58.494519,66.299657,62,233,0.004,vowpalwabbit,"linear, with adaptive, normalized, invariant steps"
+139,ChangeFinder + pops,,hybrid,no,62.394389,69.928544,54.860235,53,259,0.014,own,"surprise of a forgetting model, smoothed twice; or a pop"
+140,Echo state network,,change detector,no,62.388620,61.461661,63.315579,36,261,0.021,own,a fixed random network with memory describes the sound
+141,Log area ratios (LPC),,sound description + CUSUM,no,62.288326,66.613615,57.963037,65,213,0.013,own,"linear prediction as a row of tubes (log area ratios), from the speech technique"
+142,FLOSS (matrix profile),,change detector,no,62.268649,62.592464,61.944833,79,216,0.010,own,few neighbours in time point across a border
+143,Modulation spectrum + pops,,hybrid,no,62.255883,66.628692,57.883073,41,246,0.013,own,Modulation spectrum; or a pop
+144,FTDD (Fisher's exact test),yes,change detector,no,62.234520,56.779123,67.689918,44,233,0.010,own,"FTDD (Cabral & Barros 2018): Fisher's exact test, newest answers against as many older ones"
+145,Online facility location,yes,stream clustering,no,62.122563,57.081055,67.164072,54,231,0.004,own,Online facility location (Meyerson 2001): a new center costs f; far sounds buy one with a matching probability
+146,AIC picker (earthquakes),,change detector,no,62.049785,62.305319,61.794251,49,231,0.017,own,the moment that divides the signal best into before and after
+147,ART,,stream clustering,no,61.987219,57.860734,66.113703,70,237,0.006,own,resonance: does the moment fit well enough to a known group?
+148,HDDM (averages),,change detector,no,61.934863,57.734816,66.134910,47,254,0.018,river,border when averages drift apart more than Hoeffding's bound allows
+149,Riemannian covariance distance,yes,change detector,no,61.930704,63.022518,60.838890,43,247,0.012,own,"Riemannian distance of covariance matrices (from brain-computer interfaces, Barachant 2012), averages included"
+150,xStream,,anomaly detector,no,61.924897,65.579951,58.269844,66,218,0.090,pysad,random half-space chains: is this sound rare?
+151,HMM,,Markov model,no,61.908113,64.838012,58.978213,87,216,0.008,own,hidden Markov model that learns while it runs
+152,ClusTree,,stream clustering,no,61.894752,64.553441,59.236062,66,236,0.042,own,a tree of fading summaries
+153,Layers + random features (taught),,hybrid,yes,61.877127,56.696654,67.057600,78,238,0.031,own,"borders by texture and pops, then random features names the whole layer"
+154,PCA-CD,yes,change detector,no,61.819763,63.064907,60.574618,43,251,0.033,own,PCA-CD (Qahtan 2015): the old frames give main directions; the largest density difference along them counts
+155,Incremental spectral clustering,yes,stream clustering,no,61.786169,63.192478,60.379860,84,237,0.011,own,Incremental spectral clustering (Ning 2007) on at most 60 representatives; numbers follow the overlap with before
+156,Needle force model,,sound description + CUSUM,no,61.762660,61.874827,61.650493,43,257,0.013,own,a new layer begins when the force on the needle drops
+157,Sticky HDP-HMM,,Markov model,no,61.654929,62.659532,60.650326,79,217,0.005,own,"unknown number of tissues, with a tendency to stay"
+158,AddC,yes,stream clustering,no,61.629789,60.922432,62.337147,97,214,0.012,own,AddC (Guedalia 1999): every sound founds a center; then the two nearest centers melt. Small centers are ignored
+159,Friedman-Rafsky tree test,yes,change detector,no,61.605837,68.014495,55.197179,86,235,0.012,own,Friedman-Rafsky (1979): the shortest tree through all frames; few edges between old and new = different
+160,Sample entropy,,sound description + CUSUM,no,61.595368,67.800799,55.389937,66,247,0.014,own,how often does a short pattern come back?
+161,Variogram + pops,,hybrid,no,61.427011,62.741671,60.112352,43,261,0.013,own,Variogram; or a pop
+162,HMM + pops,,hybrid,no,61.309384,65.655369,56.963400,84,246,0.008,own,"the same, a pop makes a change likely"
+163,Recursive least squares,,taught classifier,yes,61.257920,58.753901,63.761939,95,246,0.003,"own, equals ridge regression","exact linear regression on the tissue, updated with every example"
+164,Semi-Markov (HSMM),,Markov model,no,61.215002,61.541142,60.888862,88,234,0.005,own,a tissue has a usual length
+165,kdq-tree,yes,change detector,no,61.205994,68.011844,54.400145,93,247,0.030,own,kdq-tree (Dasu 2006): the space is cut into cells by a tree; Kullback-Leibler distance of the cell counts
+166,Likelihood ratio,,change detector,no,61.195747,62.801452,59.590042,70,245,0.007,own,one sound or two? asked in one step
+167,OS-ELM,,taught classifier,yes,61.092499,53.739716,68.445282,102,259,0.003,"own, equals batch solution","random neurons, the output is solved exactly"
+168,Random Fourier features,,taught classifier,yes,61.067999,55.706396,66.429601,88,269,0.003,own,imitates a Gauss kernel with random waves
+169,Needle events (pops per s),,sound description + CUSUM,no,61.035439,64.123978,57.946900,48,272,0.032,own,"how many crackles per second, and how strong"
+170,NEWMA,,change detector,no,61.011253,56.326762,65.695744,106,236,0.011,own,two averages with different memory drift apart
+171,Neighbor graph test,yes,change detector,no,61.008957,64.846906,57.171009,69,262,0.012,own,"k-nearest-neighbor graph (Schilling 1986, Chen 2019): are the neighbors of new frames new as well?"
+172,Gabor filters + pops,,hybrid,no,60.878959,60.381087,61.376831,71,269,0.013,own,waves of several directions and widths laid over the picture; or a pop
+173,Gammatone (GFCC),,sound description + CUSUM,no,60.822620,63.426533,58.218708,61,259,0.013,own,the same with filters like those of the ear
+174,RS-Hash,,anomaly detector,no,60.730102,57.047112,64.413093,80,259,0.070,pysad,random hashing: is this sound rare?
+175,BOLE,,taught classifier,yes,60.708581,55.564121,65.853041,109,254,0.005,river,boosting for changing streams
+176,RBF network,,taught classifier,yes,60.661555,59.140122,62.182987,73,268,0.003,own,bumps on typical examples
+177,One-class SVM,,anomaly detector,no,60.657380,51.601954,69.712805,86,265,0.021,river,a border around the sound of the layer; many moments outside = new layer
+178,EDDM,,change detector,no,60.637427,58.432967,62.841888,69,262,0.008,river,border when the distance between errors gets shorter
+179,HOG + pops,,hybrid,no,60.609556,58.356034,62.863078,76,270,0.014,own,directions of the edges in the wavelet picture; or a pop
+180,e-detector,yes,change detector,no,60.530331,60.770027,60.290634,74,275,0.009,own,"e-detector (Shin, Ramdas & Rinaldo 2022): bets that a bounded strangeness is above its usual average; the winnings are the alarm"
+181,CUSUM of squares,,change detector,no,60.523087,59.111471,61.934703,115,251,0.008,own,sum of squared surprises runs away from a straight line
+182,ECDD,,change detector,no,60.485026,55.918466,65.051587,87,249,0.008,own,"moving average of the errors, with a limit"
+183,ADWIN,,change detector,no,60.479955,65.019307,55.940604,81,248,0.011,river,border when the averages of two parts of a growing window differ too much
+184,ClaSS,,change detector,no,60.451450,57.949709,62.953191,87,247,0.009,own,how well can before and after be told apart?
+185,Spectral flux,,change detector,no,60.446920,70.972221,49.921620,132,231,0.011,own,how much the spectrum has changed since the last moment
+186,GWR,,stream clustering,no,60.442063,60.802025,60.082100,80,260,0.007,own,a net that grows when required
+187,Dirichlet mixture,,stream clustering,no,60.293761,56.366758,64.220764,96,272,0.006,own,new centres appear when needed
+188,KSWIN,,change detector,no,60.284943,65.161886,55.408001,74,257,0.131,river,border when a Kolmogorov-Smirnov test finds the newest values different
+189,evoStream,,stream clustering,no,60.281009,59.695108,60.866910,89,264,0.041,own,"summaries, grouped by evolution in the pauses"
+190,Second-order perceptron,,taught classifier,yes,60.215984,56.499339,63.932629,104,268,0.003,own,perceptron in whitened space
+191,Hjorth parameters,,sound description + CUSUM,no,60.131609,63.279933,56.983284,116,247,0.013,own,"Hjorth 1970 (brain waves): activity, mobility, complexity; plus zero crossings and crest factor, over 0.1 s"
+192,Particle filter,,change detector,no,60.057658,62.774495,57.340820,81,274,0.108,own,"many guesses at once, good ones multiply"
+193,QuantTree,yes,change detector,no,60.044109,58.339572,61.748645,67,275,0.027,own,QuantTree (Boracchi 2018): random cuts make cells that hold equally many old frames; Pearson test for the new ones
+194,CluStream,,stream clustering,no,60.032509,59.689531,60.375487,102,258,0.021,own,"small summaries with time stamps, then k-means"
+195,SOStream,,stream clustering,no,59.968828,60.770853,59.166803,102,276,0.016,own,summaries that attract each other
+196,Western Electric rules,yes,change detector,no,59.956067,63.121198,56.790937,91,261,0.008,own,"Western Electric rules (1956) for the newest smoothed frames: 1 of 1 beyond 3, 2 of 3 beyond 2, 4 of 5 beyond 1, 8 on one side"
+197,Anderson-Darling test,yes,change detector,no,59.952017,60.664851,59.239182,94,268,0.010,own,Anderson-Darling test for two samples (Pettitt 1976)
+198,Recurrence (RQA),,sound description + CUSUM,no,59.865813,52.864398,66.867227,68,286,0.013,own,"how often, and for how long, does a state come back?"
+199,Exact-STORM,yes,anomaly detector,no,59.857264,61.566739,58.147789,105,264,0.028,pysad,Exact-STORM (Angiulli & Fassetti 2007): how many of the last frames are near?
+200,pcStream,,stream clustering,no,59.824811,58.039551,61.610071,97,281,0.010,own,"groups with main directions, and the order in which they come"
+201,Kohonen map (SOM),,stream clustering,no,59.812634,61.549234,58.076034,70,278,0.007,own,a grid of centres that learn together
+202,HPStream,,stream clustering,no,59.800963,57.950315,61.651611,105,279,0.008,own,every group has its own important directions
+203,Autoencoder,,anomaly detector,no,59.781409,68.869126,50.693693,111,258,0.026,own,a small network learns to copy the sound of the layer; copies get bad = new layer
+204,Online hierarchy (PERCH),yes,stream clustering,no,59.772283,58.252619,61.291948,89,267,0.011,own,"Online hierarchical clustering (after PERCH, Kobren 2017): a tree that is rotated when a neighbor fits better; cut at a distance"
+205,Density ratio (classifier),,change detector,no,59.618964,60.264585,58.973342,142,258,0.014,own,can a classifier tell the newest sounds from the layer?
+206,GLVQ (self-training),,hybrid,yes,59.597325,60.809708,58.384941,119,273,0.005,own,taught prototypes that go on learning live
+207,Conformal martingale,,change detector,no,59.579954,61.210435,57.949473,91,269,0.014,own,"a bet against ""nothing has changed"" that wins"
+208,HOG,,sound description + CUSUM,no,59.472886,60.582871,58.362901,87,277,0.013,own,directions of the edges in the wavelet picture
+209,Adaptive CUSUM (Sparks),yes,change detector,no,59.439001,58.472552,60.405449,96,272,0.008,own,Adaptive CUSUM (Sparks 2000): the size of the change that is looked for is estimated on the way.
+210,HDDDM (Hellinger),yes,change detector,no,59.371166,63.990401,54.751931,115,271,0.039,own,HDDDM (Ditzler & Polikar 2011): Hellinger distance of histograms; its jump is compared with its usual jumps
+211,ChangeFinder,,change detector,no,59.314107,60.121003,58.507210,128,276,0.013,own,"surprise of a forgetting model, smoothed twice"
+212,CUSUM + pops,,hybrid,no,59.249696,60.207957,58.291435,100,276,0.014,own,"what is too far from the layer so far gives votes, enough votes are a border; or a pop"
+213,Sequential ranks CUSUM,yes,change detector,no,59.198408,63.377556,55.019260,147,269,0.013,own,CUSUM of sequential ranks (McDonald 1990): where does each frame rank among all before?
+214,Modulation spectrum,,sound description + CUSUM,no,59.112833,63.296150,54.929516,89,282,0.013,own,"modulation spectrum: how fast do low, middle and high sounds come and go? (Fourier transform of 0.64 s of their envelopes)"
+215,Adaptive filter (RLS),,change detector,no,59.104868,53.609739,64.599997,104,282,0.017,own,a filter predicts the next moment; the borders are where it fails
+216,Nonparametric CPM,,change detector,no,59.095567,61.158045,57.033088,139,261,0.008,own,rank test at every possible border
+217,Variational DP mixture,,stream clustering,no,59.023388,60.108136,57.938640,108,283,0.015,own,"the same, computed another way"
+218,RuLSIF,yes,change detector,no,58.963808,60.710313,57.217303,84,281,0.009,own,"RuLSIF (Liu 2013): relative density ratio of new to old, both ways"
+219,WSTD (Wilcoxon),yes,change detector,no,58.872784,53.462626,64.282942,104,271,0.008,own,"WSTD (Barros 2018): Wilcoxon rank sum test on the errors, newest against older ones"
+220,Checkerboard novelty (Foote),yes,change detector,no,58.817993,57.390972,60.245015,119,277,0.009,own,"Checkerboard novelty (Foote 2000, music): the self-similarity picture is compared with a checkerboard, b frames after the border"
+221,CUSUM,,change detector,no,58.815298,53.380898,64.249698,131,279,0.013,own,"what is too far from the layer so far gives votes, enough votes are a border"
+222,KitNET,yes,anomaly detector,no,58.786964,59.183557,58.390372,131,266,0.054,pysad,"KitNET (Mirsky 2018, network attacks): a group of tiny autoencoders"
+223,Compression distance,yes,change detector,no,58.765126,56.859222,60.671029,111,276,0.008,own,"Compression distance (Keogh 2004, Cilibrasi 2005): does a zip program save space when old and new are packed together?"
+224,PLP,,sound description + CUSUM,no,58.659104,56.343814,60.974393,83,288,0.013,own,the shape of the spectrum as the ear hears it
+225,TopoART,yes,stream clustering,no,58.624969,54.293292,62.956646,134,278,0.009,own,TopoART (Tscherepanow 2010): boxes that grow; boxes that win together are connected to one tissue
+226,Cepstrum (MFCC),,sound description + CUSUM,no,58.623382,50.454849,66.791915,114,283,0.014,own,"the shape of the spectrum, as in speech recognition"
+227,Blocks (speaker recognition),,change detector,no,58.539871,57.802911,59.276830,101,289,0.007,own,"the picture is described block by block, as in speaker recognition"
+228,Growing Neural Gas,,stream clustering,no,58.529286,54.795770,62.262802,93,292,0.007,own,a net of centres that grows
+229,RPCL,,stream clustering,no,58.495954,56.263606,60.728302,128,282,0.006,own,the second best centre is pushed away
+230,Switching Kalman (IMM) + pops,,hybrid,no,58.445296,62.490637,54.399955,136,290,0.038,own,"one Kalman filter per tissue, the best one wins; or a pop"
+231,Doubling algorithm,yes,stream clustering,no,58.303062,58.163024,58.443100,112,284,0.003,own,"Doubling algorithm (Charikar 1997, incremental k-center): too many centers -> the radius doubles and near centers melt"
+232,Baumgartner-Weiss-Schindler test,yes,change detector,no,58.292880,58.485955,58.099804,150,279,0.011,own,Baumgartner-Weiss-Schindler test (1998): a rank test that looks at the edges as well
+233,NN-DVI,yes,change detector,no,58.180912,61.965822,54.396001,162,278,0.010,own,NN-DVI (Liu 2018): how differently do old and new frames fill the neighborhoods?
+234,Incremental LOF,yes,anomaly detector,no,58.168234,60.227051,56.109418,129,284,0.035,own,Incremental local outlier factor (Pokrajac 2007): is it lonelier here than at its neighbors?
+235,Teager-Kaiser energy,,sound description + CUSUM,no,58.125798,59.380060,56.871537,135,285,0.013,own,energy that also counts how fast it swings
+236,DIGNET,yes,stream clustering,no,58.029895,53.659532,62.400259,165,279,0.004,own,"DIGNET (Thomopoulos 1995): wells with a depth; the deeper the well, the less it moves; losers become shallower"
+237,DP-means,,stream clustering,no,58.011775,61.485693,54.537857,168,283,0.006,own,k-means that opens a new centre when all are too far
+238,SWAB (straight lines),yes,change detector,no,57.979094,61.475181,54.483007,129,283,0.010,own,SWAB (Keogh 2001): straight lines are fitted to the newest sounds; where the best two lines meet and jump is a border.
+239,Forgetron,,taught classifier,yes,57.950930,55.381215,60.520645,139,290,0.004,own,kernel perceptron that forgets old mistakes
+240,Negative selection (immune),yes,anomaly detector,no,57.912739,58.875511,56.949968,160,280,0.032,own,"Negative selection (Forrest 1994, artificial immune system): random detectors that never met the normal sound; a match is a foreign body"
+241,Bayesian change points + pops,,hybrid,no,57.909283,58.759604,57.058962,144,290,0.052,own,since when has this layer been going on?; or a pop
+242,AR model divergence,,change detector,no,57.884041,58.451156,57.316926,132,286,0.026,own,"two prediction models, before and after: do they differ?"
+243,Subspace tracking (Oja),,change detector,no,57.853737,64.096718,51.610756,150,277,0.018,own,the sound leaves the directions known so far
+244,Two-threshold scheme,,stream clustering,no,57.828584,56.383899,59.273269,174,278,0.003,own,"Two-threshold sequential scheme (Theodoridis): near = joins, far = founds, between = waits"
+245,AutoCloud (TEDA),,stream clustering,no,57.746547,63.687360,51.805733,148,281,0.009,own,clouds by typicality and eccentricity
+246,EWMA chart,,change detector,no,57.745557,57.199510,58.291603,178,276,0.007,own,a smoothed value leaves its band
+247,MMDEW,yes,change detector,no,57.606962,59.769840,55.444084,151,283,0.015,own,MMDEW (Kalinke 2022): kernel distance on windows that double in size with age.
+248,GLVQ,,taught classifier,yes,57.580173,65.119320,50.041025,181,279,0.004,own,LVQ along a cost function
+249,Permutation entropy,,sound description + CUSUM,no,57.565429,56.140297,58.990562,139,292,0.014,own,how orderly do ups and downs follow each other?
+250,Evolving vector quantization,yes,stream clustering,no,57.552216,61.037872,54.066560,128,292,0.006,own,"Evolving vector quantization (Lughofer 2008): distance to the edge of a cluster, not to its center, decides"
+251,Dynamic mode decomposition,yes,change detector,no,57.436868,59.365226,55.508510,123,291,0.015,own,Dynamic mode decomposition (Schmid 2010; as a change detector 2024): a linear law of motion learned on the layer; does it still predict?
+252,ECM (evolving clusters),,stream clustering,no,57.351150,58.669421,56.032878,177,282,0.003,own,circles that grow up to a limit
+253,RASTA,,sound description + CUSUM,no,57.296908,58.934956,55.658859,203,272,0.013,own,RASTA (Hermansky 1994): only changes at the speed of speech pass; steady coloring is removed
+254,Sinkhorn distance,yes,change detector,no,57.274129,55.953736,58.594523,126,290,0.009,own,Sinkhorn divergence (Cuturi 2013): earth mover's distance with some blur
+255,Multivariate sign chart,yes,change detector,no,57.213674,61.918230,52.509117,199,278,0.008,own,Multivariate sign EWMA (Zou & Tsung 2011): only the direction of each deviation counts.
+256,Higuchi fractal dimension,,sound description + CUSUM,no,57.171695,60.690281,53.653109,110,295,0.013,own,how rough is the curve?
+257,FHDDM,,change detector,no,57.093702,60.505054,53.682350,152,289,0.009,river,border when the share of right predictions falls below its best by more than Hoeffding's bound
+258,Acoustic emission hits,,sound description + CUSUM,no,57.048079,60.475073,53.621084,126,293,0.013,own,"hits, their length, strength and rate, as in material testing"
+259,Spectral contrast,,sound description + CUSUM,no,57.030991,58.204454,55.857528,146,297,0.013,own,peaks against valleys in every band
+260,Variogram,,sound description + CUSUM,no,56.993838,64.830177,49.157500,136,294,0.013,own,"variogram (geostatistics): how much does the picture differ from itself 1, 2, 4, 8, 16 frames and 1, 2, 4 bands away?"
+261,Fuzzy c-means (stream),,stream clustering,no,56.922268,57.613342,56.231193,162,289,0.018,own,a moment can belong to several groups
+262,MDDM,yes,change detector,no,56.919035,60.155721,53.682350,154,290,0.008,own,"MDDM (Pesaranghader 2018): McDiarmid's inequality on the newest answers, new ones count more"
+263,Z-score,,change detector,no,56.874520,58.280413,55.468626,150,292,0.014,own,how many standard deviations away from the usual?
+264,Scattering transform,,sound description + CUSUM,no,56.859952,64.783085,48.936819,129,296,0.013,own,wavelets of the wavelet picture: how fast does each band flicker?
+265,StreamKM++,,stream clustering,no,56.836108,54.124491,59.547725,173,290,0.017,own,"a small sample of all moments, then k-means"
+266,WiSARD (no weights),yes,anomaly detector,no,56.820381,57.328311,56.312451,177,287,0.020,own,"WiSARD (Aleksander 1984, network without weights): the sound is written as bits; small memories know which bit patterns occurred"
+267,Video background model,,change detector,no,56.791928,62.529624,51.054232,143,297,0.017,own,every band has its own usual value; what does not fit is a new scene
+268,ROCKET,,sound description + CUSUM,no,56.751700,58.258880,55.244521,174,293,0.037,own,48 random filters slide over the wavelet picture
+269,Distance to neighbours,,anomaly detector,no,56.706782,62.961827,50.451738,180,288,0.020,own,
+270,Cucconi rank test,yes,change detector,no,56.664824,63.157618,50.172029,183,291,0.008,own,"Cucconi test (1968, almost forgotten): a rank test for place and spread at once"
+271,Leader clustering,,stream clustering,no,56.653742,51.384309,61.923175,180,293,0.003,own,the first one of a group is its leader
+272,Online k-means,,stream clustering,no,56.552842,62.891765,50.213918,181,289,0.003,own,every moment goes to the nearest centre
+273,DBSTREAM,,stream clustering,no,56.527750,52.957733,60.097767,186,292,0.014,own,summaries that share their moments are joined
+274,Half-space trees,,anomaly detector,no,56.479126,54.236899,58.721354,138,299,0.023,river,
+275,SuperFlux,yes,change detector,no,56.467471,59.080802,53.854139,171,298,0.053,own,"SuperFlux (Boeck 2013, music onsets): only energy that is new also compared with the neighboring bands"
+276,SDOstream,yes,anomaly detector,no,56.344374,54.928681,57.760066,165,293,0.033,own,SDOstream (Hartl 2020): a few observers watch; who is far from its nearest active observers is strange
+277,Haralick,,sound description + CUSUM,no,56.335353,65.327734,47.342971,191,291,0.013,own,"which grey levels stand next to each other? contrast, evenness, disorder ..."
+278,Crest factor and entropy,,sound description + CUSUM,no,56.263700,55.953453,56.573946,181,292,0.013,own,crest factor and entropy per band: hits or steady noise?
+279,MiniRocket,,sound description + CUSUM,no,55.940669,58.943319,52.938020,200,291,0.013,own,fixed small filters with many thresholds on the wavelet picture
+280,Kernel Scan-B (MMD),,change detector,no,55.929408,57.617694,54.241122,168,296,0.007,own,kernel distance between old and new
+281,DDM,,change detector,no,55.760417,55.469998,56.050836,187,293,0.008,river,
+282,Dirichlet particle filter,,stream clustering,no,55.747732,52.099499,59.395965,170,299,0.017,own,"Dirichlet process mixture with a particle filter (Fearnhead 2004): 20 stories of how the sounds belong together. p: alpha, evidence"
+283,Spectral shape,,sound description + CUSUM,no,55.540143,50.785053,60.295232,166,299,0.013,own,"spectral shape: center, width, skewness, peakedness, roll-off, flatness, slope of the gated bands"
+284,Singular spectrum transformation,yes,change detector,no,55.153927,64.252434,46.055420,211,296,0.020,own,Singular spectrum transformation (Ide 2005): do the main movements of the past still describe the present?
+285,Page-Hinkley,,change detector,no,54.862324,61.206325,48.518323,235,295,0.008,river,
+286,Sound parts (NMF),,sound description + CUSUM,no,54.773411,65.099519,44.447303,225,299,0.013,own,"non-negative matrix factorization: the sound as a sum of 10 fixed parts, how strong is each? (parts from the recordings without marks)"
+287,BOCPDMS,,change detector,no,54.692724,59.854910,49.530538,202,298,0.101,own,the same with several models at once
+288,FOCuS,,change detector,no,54.646123,55.352881,53.939365,223,296,0.007,own,CUSUM for all sizes of change at once
+289,Spectral kurtosis,,sound description + CUSUM,no,54.583531,60.448719,48.718343,182,301,0.013,own,which bands contain short bursts?
+290,Spiking network (eSNN),yes,stream clustering,no,54.454748,54.449194,54.460303,208,299,0.009,own,"Evolving spiking network (Kasabov 2007): strong inputs fire first, and only the order counts"
+291,MacQueen's k-means (1967),yes,stream clustering,no,54.372535,54.245943,54.499127,211,300,0.004,own,"MacQueen's original k-means (1967) with ""coarsening"" and ""refinement"": near centers melt, a far sound founds one"
+292,Wasserstein distance,,change detector,no,54.061104,57.473664,50.648545,236,298,0.009,own,
+293,Band levels,,sound description + CUSUM,no,53.916610,49.478877,58.354342,222,300,0.014,own,the 26 band levels as they are
+294,CODAS,yes,stream clustering,no,53.794362,51.894222,55.694501,228,301,0.016,own,CODAS (Hyde & Angelov 2015): micro-clusters of fixed radius; dense ones whose cores touch are one tissue of any shape
+295,D-Stream,,stream clustering,no,53.377885,54.211011,52.544758,248,300,0.009,own,dense cells of a grid
+296,Kalman innovation test,,change detector,no,53.368269,54.741091,51.995446,231,301,0.010,own,a Kalman filter is surprised for too long
+297,Robust Bayesian change points,yes,change detector,no,52.432082,53.633107,51.231056,245,302,0.018,own,"Robust Bayesian change points (Knoblauch 2018, beta divergence): one wild frame cannot fake a border."
+298,Switching Kalman (IMM),,change detector,no,51.693846,47.766371,55.621321,232,302,0.036,own,"one Kalman filter per tissue, the best one wins"
+299,STEPD,,change detector,no,51.665874,53.792661,49.539088,269,302,0.008,own,
+300,Robust random cut forest,,anomaly detector,no,51.474318,53.485096,49.463540,273,302,0.175,pysad,
+301,Brain electrode method,,sound description + CUSUM,no,50.754569,57.967625,43.541513,284,302,0.013,own,features that find brain regions during an operation
+302,Bayesian surprise,yes,change detector,no,50.634277,48.695995,52.572560,280,302,0.011,own,"Bayesian surprise (Itti & Baldi 2005, human attention): how much does a sound change the belief about the layer?"
+303,Spherical k-means,,stream clustering,no,44.213480,39.240098,49.186862,303,303,0.004,own,"Online spherical k-means (Zhong 2005): only the direction of the sound counts, not its strength"

@@ -19,6 +19,14 @@ VACT 2 is number 1. All methods, settings and rules were pushed before the new r
 | `study200/` | The program code, and `frozen.json` from before the blind test |
 | `known_tissues.py`, `teach.py`, `test_known.py` | VACT 2: known tissues, teaching, tests |
 
+## Can it reach 95 %?
+
+Not honestly with these recordings. 72 more methods (62 of them niche or forgotten) and three new constructions were tested;
+VACT stays number 1. [The report](VACT_report_95.md) shows the limit, and how 95 % could be faked. All 303 places:
+[ranking_303.csv](ranking_303.csv).
+
+![How high can it go?](why_not_95.png)
+
 ## The older comparison of 100 methods
 
 **It has faults**, see the new report: a shared helper (the pop detector) did the work of many methods, the last

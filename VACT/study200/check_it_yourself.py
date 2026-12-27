@@ -3,9 +3,9 @@
     python check_it_yourself.py "/folder/with/your/new/recordings"
 
 live_labels.npz holds what every method showed live on your new recordings: one number per 10 ms (0 = no contact). This script reads YOUR labels.csv
-files, compares them with it frame by frame, and works out the column "new" of ranking_200.csv again, in the simplest way I know:
+files, compares them with it frame by frame, and works out the column "new" of the ranking (the csv file next to this script) again, in the simplest way I know:
 try every way to give the numbers of a method to your tissues, and take the best. Then it averages old and new, sorts, and compares with my list."""
-import csv, itertools, os, sys
+import csv, glob, itertools, os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); EDGE = 0.1        # the first and last 0.1 s of a label do not count
 def marks(path):
@@ -25,7 +25,7 @@ def main():
     missing = [r for r in recordings if r not in found]
     if missing: sys.exit(f"Not found: {missing}")
     new = {n: np.mean([right(found[r], data[f"labels_{i}"][k], data[f"times_{i}"]) for i, r in enumerate(recordings)]) for k, n in enumerate(names)}
-    table = [q for q in csv.DictReader(open(os.path.join(HERE, "ranking_200.csv"), encoding="utf-8-sig"))]; worst = max(abs(100 * new[q["method"]] - float(q["new_live_percent"])) for q in table)
+    table = [q for q in csv.DictReader(open(sorted(glob.glob(os.path.join(HERE, "ranking_*.csv")))[-1], encoding="utf-8-sig"))]; worst = max(abs(100 * new[q["method"]] - float(q["new_live_percent"])) for q in table)
     mine = sorted(table, key=lambda q: -(100 * new[q["method"]] + float(q["old_live_percent"])) / 2); again = [(100 * new[q["method"]] + float(q["old_live_percent"])) / 2 for q in table]; same = all(a >= b - 1e-3 for a, b in zip(again, again[1:]))
     for i, q in enumerate(mine[:10], 1): print(f"{i:3d}  {(100 * new[q['method']] + float(q['old_live_percent'])) / 2:5.1f}  {q['method']}")
     print(f"\n{len(table)} methods, {len(recordings)} recordings. Largest difference to the list: {worst:.4f} percent points. Same order: {'yes' if same else 'NO'}")
